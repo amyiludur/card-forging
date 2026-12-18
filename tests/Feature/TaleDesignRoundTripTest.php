@@ -27,7 +27,7 @@ class TaleDesignRoundTripTest extends TestCase
         parent::setUp();
 
         $this->path = storage_path('framework/testing/tale-'.uniqid());
-        $this->artisan('design:import');
+        $this->importDesignWithoutTales();
     }
 
     protected function tearDown(): void
@@ -85,7 +85,13 @@ class TaleDesignRoundTripTest extends TestCase
 
         $this->assertDirectoryDoesNotExist("{$this->path}/data/tales");
 
+        // A Tale's own module went with its Tale; every shared one comes out
+        // byte for byte.
         foreach (glob(base_path('design/data/modules/*.json')) as $file) {
+            if (isset(json_decode(File::get($file), true)['tale'])) {
+                continue;
+            }
+
             $this->assertSame(
                 File::get($file),
                 File::get("{$this->path}/data/modules/".basename($file)),

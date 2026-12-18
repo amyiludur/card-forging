@@ -25,6 +25,26 @@ class CharacterTest extends TestCase
         return Character::where('slug', 'gunslinger')->firstOrFail();
     }
 
+    /** A character file as the designer wrote it. */
+    private function designFile(string $slug): array
+    {
+        return json_decode(file_get_contents(base_path("design/players/{$slug}.json")), true);
+    }
+
+    /** The signature half's card types, counted from the character file. */
+    private function typesInFile(string $slug): array
+    {
+        $types = [];
+
+        foreach ($this->designFile($slug)['signatureCards'] as $card) {
+            $types[$card['type']] = ($types[$card['type']] ?? 0) + $card['qty'];
+        }
+
+        ksort($types);
+
+        return $types;
+    }
+
     public function test_it_imports_the_drafted_characters(): void
     {
         // Every character file in the design folder, counted from the folder
@@ -67,8 +87,10 @@ class CharacterTest extends TestCase
         $this->assertNull(RulesConfig::where('key', 'handSize')->first());
         $this->assertNull(RulesConfig::where('key', 'baseGoldPerRound')->first());
 
+        // The deck rule comes through as the map the file holds, whatever
+        // numbers the designer has it on this week.
         $this->assertSame(
-            ['signature' => 20, 'domain' => 20],
+            json_decode(file_get_contents(base_path('design/data/rules-config.json')), true)['deckSize'],
             RulesConfig::where('key', 'deckSize')->firstOrFail()->raw_value,
         );
     }
@@ -121,7 +143,7 @@ class CharacterTest extends TestCase
             ->assertOk()
             ->assertInertia(fn ($page) => $page
                 ->component('Characters/Show')
-                ->where('character.name', 'Gunslinger')
+                ->where('character.name', $this->designFile('gunslinger')['name'])
                 ->has('cards', 17)
                 ->where('stats.signature_total', 20)
                 ->where('stats.rule.signature', 20)
@@ -135,11 +157,14 @@ class CharacterTest extends TestCase
 
     public function test_the_deck_maths_matches_the_designers_own_counts(): void
     {
-        // These are the numbers written in design/players/gunslinger.md. If the
-        // tool disagrees with the designer's table, one of them is wrong.
+        // The type counts are taken from the character file itself, so this
+        // checks the counting rather than which types the designer has given
+        // the cards this week (Duck and Cover went from a Response to an Action).
         $stats = PlayerDeck::for($this->gunslinger())->stats();
 
-        $this->assertSame(['action' => 14, 'response' => 4, 'item' => 2], $stats['types']);
+        $types = $stats['types'];
+        ksort($types);
+        $this->assertSame($this->typesInFile('gunslinger'), $types);
         $this->assertSame(
             [['value' => 0, 'count' => 7], ['value' => 1, 'count' => 12], ['value' => 2, 'count' => 1]],
             $stats['omen_curve'],
@@ -147,7 +172,9 @@ class CharacterTest extends TestCase
 
         $soothsayer = PlayerDeck::for(Character::where('slug', 'soothsayer')->firstOrFail())->stats();
 
-        $this->assertSame(['action' => 13, 'response' => 5, 'item' => 2], $soothsayer['types']);
+        $types = $soothsayer['types'];
+        ksort($types);
+        $this->assertSame($this->typesInFile('soothsayer'), $types);
         $this->assertSame(15, $soothsayer['start_zones']['deck']);
         $this->assertSame(5, $soothsayer['start_zones']['shop']);
     }

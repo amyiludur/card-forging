@@ -27,8 +27,17 @@ class IconTest extends TestCase
 
     public function test_every_card_type_has_an_icon(): void
     {
-        foreach (\App\Models\CardType::pluck('slug') as $slug) {
+        // The five types the game shipped with are named after icons in the
+        // code. A type the designer adds later picks its icon in the editor, or
+        // prints none (CardType::icon_name is null) — that is data, not a gap
+        // in the tool, so it is not asserted here.
+        foreach (['attack', 'hazard', 'summon', 'curse', 'story'] as $slug) {
             $this->assertTrue(Icons::has($slug), "card type '{$slug}' has no icon");
+        }
+
+        // A type with an icon picked must name one that exists.
+        foreach (\App\Models\CardType::whereNotNull('icon')->pluck('icon', 'slug') as $slug => $icon) {
+            $this->assertTrue(Icons::has($icon), "card type '{$slug}' picks icon '{$icon}', which does not exist");
         }
 
         foreach (\App\Models\PlayerCard::TYPES as $type) {

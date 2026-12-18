@@ -116,7 +116,8 @@ class DeckAssemblyTest extends TestCase
                 ->where('chosen', ['what-lurks-below'])
                 ->where('countMatchesRules', false)
                 ->where('stats.starting_total', 32)
-                ->has('available', 2)
+                // Every module the Kraken can take, however many are drafted.
+                ->has('available', Scenario::where('slug', 'kraken')->firstOrFail()->compatibleModules()->count())
             );
     }
 

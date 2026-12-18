@@ -96,6 +96,7 @@ class PlayerPrintTest extends TestCase
     {
         PlayerCard::where('slug', 'lucky-coin')->firstOrFail()
             ->update(['text' => 'Gain {gold}. A deck is {config:deckSize}.']);
+        $this->pinDeckSize(20, 20);
 
         $html = $this->get('/print/character/gunslinger/sheet?deck=player')->assertOk()->getContent();
 

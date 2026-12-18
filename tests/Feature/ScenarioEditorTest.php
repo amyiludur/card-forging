@@ -4,6 +4,9 @@ namespace Tests\Feature;
 
 use App\Models\BoardCard;
 use App\Models\Character;
+use App\Models\EntityCard;
+use App\Models\PlayerCard;
+use App\Models\RulesConfig;
 use App\Models\Scenario;
 use App\Models\StoryBeat;
 use App\Models\TownAction;
@@ -145,25 +148,29 @@ class ScenarioEditorTest extends TestCase
             ->assertOk()
             ->assertInertia(fn ($page) => $page
                 ->component('Dashboard')
-                // v2 added five arrow and module keys, v3 five player ones, then
-                // gold generation moved onto the character card and the domain
-                // copy cap was added — unset, and a placeholder until it is set.
-                // v3.1 added the Hireling in-play limit, a placeholder too.
-                ->where('stats.config_values', 23)
-                ->where('stats.placeholder_values', 22)
-                ->where('stats.placeholder_cards', 26) // 16 scenario cards plus 10 module cards
-                // The drafted characters, plus the cards in the drafted
-                // domains: entity cards and player cards are counted apart, and
-                // both sides of the player count are drafts until they are not.
-                ->where('stats.placeholder_player_cards', 49)
+                // Counted against what was imported, not written down here:
+                // how many numbers and cards are still placeholders is the
+                // designer's progress, and moves every time they settle one.
+                ->where('stats.config_values', RulesConfig::count())
+                ->where('stats.placeholder_values', RulesConfig::where('is_placeholder', true)->count())
+                // Entity cards and player cards are counted apart.
+                ->where('stats.placeholder_cards', EntityCard::where('is_placeholder', true)->count())
+                ->where('stats.placeholder_player_cards', PlayerCard::where('is_placeholder', true)->count())
                 ->where('stats.characters', Character::count())
             );
     }
 
     public function test_town_actions_go_away_with_their_scenario(): void
     {
+        $kraken = Scenario::where('slug', 'kraken')->firstOrFail();
+        $this->assertGreaterThan(0, TownAction::where('scenario_id', $kraken->id)->count());
+        $others = TownAction::where(fn ($q) => $q->whereNull('scenario_id')->orWhere('scenario_id', '!=', $kraken->id))->count();
+
         $this->delete('/scenarios/kraken');
 
-        $this->assertSame(0, TownAction::count());
+        // Its own districts go; every other scenario's, a module's and the
+        // common ones in /town stay.
+        $this->assertSame(0, TownAction::where('scenario_id', $kraken->id)->count());
+        $this->assertSame($others, TownAction::count());
     }
 }

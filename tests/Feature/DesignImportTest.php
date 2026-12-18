@@ -31,7 +31,9 @@ class DesignImportTest extends TestCase
         $this->assertCount(4, $kraken->storyBeats);
         // Its own districts and the common ones it picks: the town as played.
         $this->assertCount(3, $kraken->town());
-        $this->assertCount(5, CardType::all());
+        // The shared library and every scenario's own, however many the
+        // designer has drafted (the Meddler brought Townsfolk).
+        $this->assertCount($this->cardTypesInFolder(), CardType::all());
         $this->assertCount(6, RuleDocument::all()); // 06-modules.md is new in v2
     }
 
@@ -51,7 +53,7 @@ class DesignImportTest extends TestCase
     {
         $this->artisan('design:import');
 
-        $this->assertCount(2, Module::all());
+        $this->assertCount(count($this->moduleFiles()), Module::all());
 
         $module = Module::where('slug', 'what-lurks-below')->firstOrFail();
 
@@ -86,7 +88,13 @@ class DesignImportTest extends TestCase
 
         $this->assertSame(2, $kraken->modules_required);
         $this->assertSame(['what-lurks-below'], $kraken->recommended_modules);
-        $this->assertCount(2, $kraken->compatibleModules());
+        // Every shared module that names the Kraken or names no scenario at
+        // all, counted from the module files rather than written down here.
+        $expected = collect($this->moduleFiles())
+            ->filter(fn (array $m) => empty($m['tale'])
+                && (empty($m['compatibleScenarios']) || in_array('kraken', $m['compatibleScenarios'], true)))
+            ->count();
+        $this->assertCount($expected, $kraken->compatibleModules());
     }
 
     public function test_it_reads_split_cards_as_two_typed_halves(): void
@@ -172,11 +180,12 @@ class DesignImportTest extends TestCase
     {
         $this->artisan('design:import');
         $before = EntityCard::count();
+        $scenarios = Scenario::count();
 
         $this->artisan('design:import')->assertSuccessful();
 
         $this->assertSame($before, EntityCard::count());
-        $this->assertSame(1, Scenario::count());
+        $this->assertSame($scenarios, Scenario::count());
         $this->assertCount(1, EntityCard::where('name', 'Storm Surge')->firstOrFail()->faces()->where('half', 'top')->get());
     }
 
@@ -192,5 +201,26 @@ class DesignImportTest extends TestCase
         $document->refresh();
         $this->assertStringContainsString('# Core Rules', $document->body);
         $this->assertSame('Edited in the app.', $document->versions()->first()->body);
+    }
+
+    /** @return array<int, array> every module file in the design folder, decoded */
+    private function moduleFiles(): array
+    {
+        return array_map(
+            fn (string $file) => json_decode(File::get($file), true),
+            glob(base_path('design/data/modules/*.json')),
+        );
+    }
+
+    /** The shared card types plus every scenario's own, counted from the files. */
+    private function cardTypesInFolder(): int
+    {
+        $count = count(json_decode(File::get(base_path('design/data/card-types.json')), true)['types']);
+
+        foreach (glob(base_path('design/data/*.json')) as $file) {
+            $count += count(json_decode(File::get($file), true)['cardTypes'] ?? []);
+        }
+
+        return $count;
     }
 }

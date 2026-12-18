@@ -227,7 +227,7 @@ class DreadRuleTest extends TestCase
             ->faces()->first()->update(['text' => 'Start on {dreadAmount}.']);
 
         $target = storage_path('framework/testing/design-export');
-        $this->artisan("design:export --path={$target}")->assertExitCode(0);
+        $this->artisan('design:export', ['--path' => $target])->assertExitCode(0);
 
         $json = file_get_contents($target.'/data/kraken.json');
 
@@ -245,7 +245,7 @@ class DreadRuleTest extends TestCase
             ->faces()->first()->update(['text' => '{dreadRule}']);
 
         $target = storage_path('framework/testing/design-export');
-        $this->artisan("design:export --path={$target}")->assertExitCode(0);
+        $this->artisan('design:export', ['--path' => $target])->assertExitCode(0);
 
         $json = file_get_contents($target.'/data/kraken.json');
 

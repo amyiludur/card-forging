@@ -20,7 +20,7 @@ class TaleEditorTest extends TestCase
     {
         parent::setUp();
 
-        $this->artisan('design:import');
+        $this->importDesignWithoutTales();
     }
 
     private function create(array $data = []): \Illuminate\Testing\TestResponse

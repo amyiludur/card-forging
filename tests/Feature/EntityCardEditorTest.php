@@ -220,14 +220,18 @@ class EntityCardEditorTest extends TestCase
     public function test_deleting_a_scenario_takes_its_own_cards_but_leaves_the_modules(): void
     {
         $moduleCards = EntityCard::whereNotNull('module_id')->count();
+        $kraken = Scenario::where('slug', 'kraken')->firstOrFail()->id;
+        // The other scenarios in the folder are not the Kraken's to take.
+        $otherCards = EntityCard::whereNotNull('scenario_id')->where('scenario_id', '!=', $kraken)->count();
 
         $this->assertGreaterThan(0, $moduleCards);
 
         $this->delete('/scenarios/kraken')->assertRedirect('/scenarios');
 
-        $this->assertSame(0, EntityCard::whereNotNull('scenario_id')->count());
+        $this->assertSame(0, EntityCard::where('scenario_id', $kraken)->count());
+        $this->assertSame($otherCards, EntityCard::whereNotNull('scenario_id')->count());
         $this->assertSame($moduleCards, EntityCard::whereNotNull('module_id')->count());
-        $this->assertDatabaseCount('story_beats', 0);
-        $this->assertSame(0, \App\Models\BoardCard::whereNotNull('scenario_id')->count());
+        $this->assertSame(0, StoryBeat::where('scenario_id', $kraken)->count());
+        $this->assertSame(0, \App\Models\BoardCard::where('scenario_id', $kraken)->count());
     }
 }

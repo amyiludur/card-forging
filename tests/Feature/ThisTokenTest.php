@@ -60,7 +60,7 @@ class ThisTokenTest extends TestCase
         $card->faces()->first()->update(['text' => 'Shuffle {this} into the deck.']);
 
         $target = storage_path('framework/testing/design-export');
-        $this->artisan("design:export --path={$target}")->assertExitCode(0);
+        $this->artisan('design:export', ['--path' => $target])->assertExitCode(0);
 
         $this->assertStringContainsString(
             'Shuffle {this} into the deck.',

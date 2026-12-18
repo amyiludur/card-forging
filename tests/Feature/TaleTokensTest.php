@@ -25,7 +25,7 @@ class TaleTokensTest extends TestCase
     {
         parent::setUp();
 
-        $this->artisan('design:import');
+        $this->importDesignWithoutTales();
         $this->tale = Tale::create(['slug' => 'drowned-coast', 'name' => 'The Drowned Coast']);
     }
 
@@ -63,6 +63,9 @@ class TaleTokensTest extends TestCase
 
     public function test_a_step_quotes_its_own_scenarios_dread(): void
     {
+        // A plain rule of the test's own: the Kraken's real one names a card
+        // through {card:...}, which renders as a span, not as the typed text.
+        $this->kraken()->update(['dread_effect' => 'Create a Tentacle and add 5 omen to the pool.']);
         $this->tale->update(['overview' => 'Beware: {dreadRule}']);
         $this->tale->steps()->create([
             'scenario_id' => $this->kraken()->id,

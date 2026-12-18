@@ -72,7 +72,7 @@ class StartingOmenTest extends TestCase
 
     private function exported(string $target): array
     {
-        $this->artisan("design:export --path={$target}")->assertExitCode(0);
+        $this->artisan('design:export', ['--path' => $target])->assertExitCode(0);
 
         return json_decode(file_get_contents($target.'/data/kraken.json'), true);
     }
@@ -249,7 +249,7 @@ class StartingOmenTest extends TestCase
         $this->exported($target);
 
         $this->kraken()->update(['starting_omen' => 5]);
-        $this->artisan("design:import --path={$target}")->assertExitCode(0);
+        $this->artisan('design:import', ['--path' => $target])->assertExitCode(0);
 
         $this->assertFalse($this->kraken()->hasOwnStartingOmen());
     }

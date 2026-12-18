@@ -3,6 +3,8 @@
 namespace Tests;
 
 use App\Models\Domain;
+use App\Models\RulesConfig;
+use App\Models\Tale;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 
 abstract class TestCase extends BaseTestCase
@@ -21,6 +23,35 @@ abstract class TestCase extends BaseTestCase
 
         // Their cards go with them, the same way deleting one in the app does.
         Domain::query()->delete();
+    }
+
+    /**
+     * Import the design folder, then drop the Tales it brought.
+     *
+     * The Tale tests build their own Tale and count what they made; the
+     * designer's Tale of Unsettled Mists would be counted with it. Deleting a
+     * Tale takes its own module and reward cards with it, the same as in the
+     * app, and leaves every scenario and shared module where it was.
+     */
+    protected function importDesignWithoutTales(): void
+    {
+        $this->artisan('design:import');
+
+        Tale::all()->each->delete();
+    }
+
+    /**
+     * Set the deck rule a test's arithmetic is written against.
+     *
+     * The designer moves `deckSize` as they playtest (the domain half went
+     * from 20 to 25), and a test that counts "8 taken, 12 still to pick" is
+     * about the counting, not about this week's number. Same rule as
+     * importDesignWithoutDomains(): test the tool, not the draft.
+     */
+    protected function pinDeckSize(int $signature = 20, int $domain = 20): void
+    {
+        RulesConfig::where('key', 'deckSize')
+            ->update(['value' => ['v' => ['signature' => $signature, 'domain' => $domain]]]);
     }
 
     /**

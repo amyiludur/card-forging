@@ -105,6 +105,9 @@ class ScenarioSetupTest extends TestCase
     public function test_a_step_renders_markup_like_any_other_card_text(): void
     {
         $this->writeSetup('Set the omen pool to {config:startingOmen}{omen}. {dreadRule}');
+        // A rule of the test's own, so the check is the substitution and not
+        // the wording of the Kraken's rule this week.
+        Scenario::where('slug', 'kraken')->update(['dread_effect' => 'Create a Tentacle and add 5 {omen} to the pool.']);
 
         $html = $this->get('/print/kraken/sheet?deck=setup')->getContent();
 

@@ -27,7 +27,7 @@ class TaleModelTest extends TestCase
     {
         parent::setUp();
 
-        $this->artisan('design:import');
+        $this->importDesignWithoutTales();
     }
 
     private function tale(): Tale

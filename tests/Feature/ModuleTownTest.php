@@ -37,16 +37,21 @@ class ModuleTownTest extends TestCase
         parent::tearDown();
     }
 
+    /**
+     * A district of the test's own. It is not called Farm because the design
+     * folder's Revolt of the Peasants already brings a real one, and a lookup
+     * by name would find the designer's card instead of this one.
+     */
     private function addFarm(string $module = 'what-lurks-below'): TownAction
     {
         $this->post("/modules/{$module}/town-actions", [
-            'name' => 'Farm',
+            'name' => 'Mill',
             'effect' => 'Gain 2 {gold}',
             'gold_cost' => 1,
             'omen' => 1,
         ])->assertRedirect();
 
-        return TownAction::where('name', 'Farm')->firstOrFail();
+        return TownAction::where('name', 'Mill')->firstOrFail();
     }
 
     public function test_a_module_can_add_a_district(): void
@@ -59,7 +64,7 @@ class ModuleTownTest extends TestCase
         $this->get('/modules/what-lurks-below')->assertInertia(fn (Assert $page) => $page
             ->component('Modules/Show')
             ->has('townActions', 1)
-            ->where('townActions.0.name', 'Farm')
+            ->where('townActions.0.name', 'Mill')
             ->where('townActions.0.set_icon', 'WLB')
         );
     }
@@ -67,7 +72,7 @@ class ModuleTownTest extends TestCase
     public function test_a_module_district_has_no_dread_rule_to_quote(): void
     {
         $this->post('/modules/what-lurks-below/town-actions', [
-            'name' => 'Farm', 'effect' => '{dreadRule}', 'omen' => 1,
+            'name' => 'Mill', 'effect' => '{dreadRule}', 'omen' => 1,
         ]);
 
         $this->get('/modules/what-lurks-below')->assertInertia(fn (Assert $page) => $page
@@ -97,7 +102,7 @@ class ModuleTownTest extends TestCase
 
         $this->get('/print/module/what-lurks-below/sheet?deck=town')
             ->assertOk()
-            ->assertSee('Farm')
+            ->assertSee('Mill')
             ->assertSee('WLB');
     }
 
@@ -118,13 +123,13 @@ class ModuleTownTest extends TestCase
         $names = fn (array $props) => collect($props['town'])->pluck('name')->all();
 
         $this->get('/scenarios/kraken/play?modules[]=what-lurks-below')
-            ->assertInertia(fn (Assert $page) => $this->assertNotContains('Farm', $names($page->toArray()['props'])));
+            ->assertInertia(fn (Assert $page) => $this->assertNotContains('Mill', $names($page->toArray()['props'])));
 
         $this->get('/scenarios/kraken/play?modules[]=what-lurks-below&modules[]=that-which-comes-from-the-sky')
             ->assertInertia(function (Assert $page) use ($names) {
                 $town = $names($page->toArray()['props']);
                 // After the scenario's own districts.
-                $this->assertSame('Farm', end($town));
+                $this->assertSame('Mill', end($town));
                 $this->assertGreaterThan(1, count($town));
             });
     }
@@ -136,15 +141,15 @@ class ModuleTownTest extends TestCase
         $this->artisan('design:export', ['--path' => $this->path])->assertSuccessful();
         $file = json_decode(file_get_contents("{$this->path}/data/modules/what-lurks-below.json"), true);
 
-        $this->assertSame([['name' => 'Farm', 'effect' => 'Gain 2 {gold}', 'goldCost' => 1, 'omen' => 1]], $file['town']);
+        $this->assertSame([['name' => 'Mill', 'effect' => 'Gain 2 {gold}', 'goldCost' => 1, 'omen' => 1]], $file['town']);
 
         // Gone from the database, so only the file can bring it back.
-        TownAction::where('name', 'Farm')->delete();
+        TownAction::where('name', 'Mill')->delete();
 
         $this->artisan('design:import', ['--path' => $this->path])->assertSuccessful();
         $this->artisan('design:import', ['--path' => $this->path])->assertSuccessful();
 
-        $this->assertSame(1, TownAction::where('name', 'Farm')->whereNotNull('module_id')->count());
+        $this->assertSame(1, TownAction::where('name', 'Mill')->whereNotNull('module_id')->count());
     }
 
     public function test_a_module_without_districts_writes_no_town_key(): void

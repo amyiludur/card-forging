@@ -30,7 +30,7 @@ class ModuleTest extends TestCase
     {
         $this->get('/modules')
             ->assertOk()
-            ->assertInertia(fn ($page) => $page->component('Modules/Index')->has('modules', 2));
+            ->assertInertia(fn ($page) => $page->component('Modules/Index')->has('modules', Module::shared()->count()));
     }
 
     public function test_it_shows_a_module_with_its_cards(): void

@@ -124,14 +124,20 @@ class PrintTest extends TestCase
 
     public function test_it_prints_the_town_as_its_own_deck(): void
     {
+        // A cost set here rather than read off whatever the Kraken's
+        // districts cost this week (they are all free at the moment).
+        TownAction::where('name', 'Harpooner')->firstOrFail()->update(['gold_cost' => 2]);
+
         $html = $this->get('/print/kraken/sheet?deck=town')->assertOk()->getContent();
 
-        $this->assertSame(3, substr_count($html, 'class="card town-card"'));
+        $this->assertSame(\App\Models\Scenario::where('slug', 'kraken')->firstOrFail()->town()->count(), substr_count($html, 'class="card town-card"'));
         $this->assertStringContainsString('Chapel', $html);
         // What it costs, the omen taking it adds, and the designer's own caveat.
         $this->assertStringContainsString('2'.Icons::svg('gold', 'icon pip-mark'), $html);
         $this->assertStringContainsString('+1'.Icons::svg('omen', 'icon pip-mark'), $html);
-        $this->assertStringContainsString('while the Whirlpool is in play', $html);
+        // The caveat names its card through {card:...}, so the name sits in a
+        // span of its own: read the words, not the tags around them.
+        $this->assertTrue(str_contains(strip_tags($html), 'while the Whirlpool is in play'), 'the Chapel keeps its caveat');
         $this->assertStringNotContainsString('Tentacle Lash', $html);
     }
 

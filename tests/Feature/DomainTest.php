@@ -26,6 +26,7 @@ class DomainTest extends TestCase
         parent::setUp();
 
         $this->importDesignWithoutDomains();
+        $this->pinDeckSize();
     }
 
     private function tide(): Domain

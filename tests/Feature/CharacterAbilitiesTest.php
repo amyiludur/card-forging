@@ -113,7 +113,8 @@ class CharacterAbilitiesTest extends TestCase
 
     public function test_the_card_renders_each_extra_ability_through_the_markup(): void
     {
-        $this->gunslinger()->update(['extra_abilities' => [
+        // The name {this} prints is set here, not left to the design folder.
+        $this->gunslinger()->update(['name' => 'Gunslinger', 'extra_abilities' => [
             ['name' => 'Last Stand', 'text' => 'When {this} would fall, heal 2.'],
         ]]);
 

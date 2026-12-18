@@ -24,7 +24,14 @@ class DeckBuildTest extends TestCase
         parent::setUp();
 
         $this->importDesignWithoutDomains();
+        $this->pinDeckSize();
         $this->tide();
+    }
+
+    /** The character's name as the design folder has it this week. */
+    private function gunslinger(): string
+    {
+        return Character::where('slug', 'gunslinger')->value('name');
     }
 
     /** A pool of 32: 20 for a deck, 12 left to choose between. */
@@ -386,7 +393,7 @@ class DeckBuildTest extends TestCase
             ->assertInertia(fn ($page) => $page
                 ->component('Print/Options')
                 ->where('kind', 'deck')
-                ->where('scenario.name', 'Gunslinger — Tide')
+                ->where('scenario.name', $this->gunslinger().' — Tide')
                 ->where('context.character', 'gunslinger')
                 ->where('context.take', ['swell' => 3])
                 ->where('counts.player', 23)
@@ -477,7 +484,7 @@ class DeckBuildTest extends TestCase
                 ->where('editing.character', 'gunslinger')
                 ->where('editing.take', ['swell' => 3])
                 ->where('saved.0.taken', 3)
-                ->where('saved.0.character_name', 'Gunslinger')
+                ->where('saved.0.character_name', $this->gunslinger())
         );
 
         $this->get('/decks?deck=999999')->assertInertia(fn ($page) => $page->where('editing', null));
