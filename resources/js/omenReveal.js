@@ -49,10 +49,20 @@ export function describeX(drained, max = null) {
 }
 
 /**
- * @param  {Array<{omen_cost: ?number, omen_is_x: boolean, omen_x_max: ?number}>} cards  the draw pile, top first
- * @param  {{pool: number, dreadX: number}} options
+ * What a Shrouded card counts towards the reveal, whatever it prints. The
+ * keyword says so (2026-11-26): it comes out face down, and a printed cost
+ * counting towards the pool would tell the table what the card is.
  */
-export function resolveReveal(cards, { pool, dreadX }) {
+export const SHROUDED_COST = 1;
+
+/** And what a Shrouded X card counts, which is also its X (the designer's call, 2026-11-26). */
+export const SHROUDED_X_COST = 2;
+
+/**
+ * @param  {Array<{omen_cost: ?number, omen_is_x: boolean, omen_x_max: ?number}>} cards  the draw pile, top first
+ * @param  {{pool: number, dreadX: number, shroudFirst?: boolean}} options
+ */
+export function resolveReveal(cards, { pool, dreadX, shroudFirst = false }) {
     const taken = [];
     let total = 0;
     let endedOnX = false;
@@ -61,6 +71,16 @@ export function resolveReveal(cards, { pool, dreadX }) {
         // A pool of 0 takes no cards at all, which is exactly what the Dread
         // check below is for.
         if (total >= pool) break;
+
+        // The first card of a shrouded reveal counts as 1, or 2 if it is an X
+        // card — and that 2 is its X. Nobody can see what it is, so it never
+        // ends the reveal the way a face-up X card does.
+        if (shroudFirst && taken.length === 0) {
+            const cost = card.omen_is_x ? SHROUDED_X_COST : SHROUDED_COST;
+            taken.push({ card, cost, isX: card.omen_is_x, max: xMaxOf(card), shrouded: true });
+            total += cost;
+            continue;
+        }
 
         if (card.omen_is_x) {
             const cost = Math.max(0, pool - total);

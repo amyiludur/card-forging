@@ -32,6 +32,15 @@ class PlaytestTableTest extends TestCase
         $this->get('/scenarios/kraken/play')->assertInertia(fn (Assert $page) => $page->has('decks', 0));
     }
 
+    public function test_the_setup_screen_is_told_how_many_modules_the_scenario_asks_for(): void
+    {
+        $kraken = Scenario::where('slug', 'kraken')->firstOrFail();
+        $kraken->update(['modules_required' => 2]);
+
+        $this->get('/scenarios/kraken/play')->assertInertia(fn (Assert $page) => $page
+            ->where('scenario.modules_required', 2));
+    }
+
     public function test_a_seat_is_a_deck_saved_from_the_deck_builder(): void
     {
         $slug = $this->characterSlugs()[0];

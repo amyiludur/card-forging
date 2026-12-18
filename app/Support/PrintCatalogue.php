@@ -191,7 +191,7 @@ class PrintCatalogue
             'setup' => Scenario::query()->orderBy('name'),
             'entity' => EntityCard::with(['faces.cardType', 'addedByBeat', 'scenario', 'module'])->orderBy('sort')->orderBy('name'),
             'board' => BoardCard::with(['addedByBeat', 'scenario', 'module'])->orderBy('sort'),
-            'beats' => StoryBeat::with('scenario')->orderBy('order'),
+            'beats' => StoryBeat::with(['scenario', 'entityCards', 'boardCards'])->orderBy('order'),
             'town' => TownAction::with(['scenario', 'module'])->orderBy('sort'),
             'pick' => ScenarioTownPick::with(['scenario', 'townAction'])->has('townAction')->orderBy('scenario_id')->orderBy('sort'),
             'character' => Character::query()->orderBy('sort')->orderBy('name'),

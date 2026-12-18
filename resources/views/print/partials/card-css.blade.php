@@ -246,10 +246,9 @@
         color: #854d0e;
     }
 
-    /* A beat tag and a set icon can both be present; only one takes the gap.
-       Same for a player card's start zone and its domain badge, or the two
-       auto margins would split the gap and drag the start zone inwards. */
-    .beat-tag + .set-icon,
+    /* A player card's start zone and its domain badge can both be present;
+       only one takes the gap, or the two auto margins would split it and drag
+       the start zone inwards. */
     .start-zone + .set-icon { margin-left: 1.2mm; }
 
     .card-foot {
@@ -273,7 +272,27 @@
         color: #57534e;
     }
 
-    .beat-tag { font-size: 5.5pt; color: #92400e; margin-left: auto; font-weight: 600; }
+    /*
+     * A card a story beat brings in later: kept out at setup, and it says so
+     * in a solid band across the bottom, readable at a glance while sorting a
+     * stack. The beat card's own brown, so the two read as a pair. Mirrors
+     * .card-beat-band in CardPreview.vue.
+     */
+    .beat-band {
+        flex: 0 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 1mm;
+        padding: 0.9mm 2mm;
+        background: #78350f;
+        color: #fdfcf9;
+        font-size: 6.5pt;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
 
     .placeholder-flag {
         position: absolute;

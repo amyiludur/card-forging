@@ -114,19 +114,18 @@
                     @endif
                 </div>
 
-                @if (! empty($card['traits']) || $card['added_by_beat'] || $card['set_icon'])
+                @if (! empty($card['traits']) || $card['set_icon'])
                     <div class="card-foot">
                         @foreach ($card['traits'] as $trait)
                             <span class="trait">{{ $trait }}</span>
                         @endforeach
-                        @if ($card['added_by_beat'])
-                            <span class="beat-tag">Beat {{ $card['added_by_beat']['order'] }}</span>
-                        @endif
                         @if ($card['set_icon'])
                             <span class="set-icon">{{ $card['set_icon'] }}</span>
                         @endif
                     </div>
                 @endif
+
+                @include('print.partials.beat-band')
             </div>
         </div>
 
@@ -298,19 +297,18 @@
                 @endif
             </div>
 
-            @if (! empty($card['traits']) || $card['added_by_beat'] || $card['set_icon'])
+            @if (! empty($card['traits']) || $card['set_icon'])
                 <div class="card-foot">
                     @foreach ($card['traits'] as $trait)
                         <span class="trait">{{ $trait }}</span>
                     @endforeach
-                    @if ($card['added_by_beat'])
-                        <span class="beat-tag">Beat {{ $card['added_by_beat']['order'] }}</span>
-                    @endif
                     @if ($card['set_icon'])
                         <span class="set-icon">{{ $card['set_icon'] }}</span>
                     @endif
                 </div>
             @endif
+
+            @include('print.partials.beat-band')
         </div>
 
     </div>

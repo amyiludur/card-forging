@@ -76,7 +76,7 @@ class PrintController extends Controller
 
         $scenario->load([
             'entityCards.faces.cardType', 'entityCards.addedByBeat',
-            'boardCards.addedByBeat', 'storyBeats', 'townActions',
+            'boardCards.addedByBeat', 'storyBeats.entityCards', 'storyBeats.boardCards', 'townActions',
         ]);
 
         // The cards already know their scenario — it is the one being printed —

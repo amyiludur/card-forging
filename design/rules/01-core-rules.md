@@ -65,7 +65,11 @@ Omen is the escalation engine.
 1. Reveal cards from the top of the entity deck until their total omen cost meets or exceeds the omen pool.
 2. Empty the omen pool.
 
+**Player-count surcharge:** at 3 or more players, each revealed card costs 1 more omen for every player beyond the second: +1 at 3 players, +2 at 4. This keeps a 3 or 4 player storyline about as long as a 2 player one, so the entity phase doesn't grow with the table.
+
 **Dread:** if fewer than X cards are revealed, a strongly negative effect triggers (for example, add 5 omen). This stops players keeping omen artificially low or taking tiny actions to slow the game. X starts at a scenario-defined value and increases as the game goes on, for example when story beats or storyline cards trigger.
+
+**Dread and player count:** there is no general player-count rule for Dread. Each scenario sets its own starting Dread X, and scales it with the player count where it needs to.
 
 **X-cost cards:** these drain all remaining omen, and their effect scales with X (for example, create X tentacles).
 
@@ -100,4 +104,4 @@ Players interact with the storyline and the entity board to mitigate what is hap
 - Preventing other effects
 
 ## Damage
-Most damage goes towards the first player, however there are cards in players decks that can prevent this or players can help try and defend for each other
+Most damage goes towards the first player. The main way to prevent damage are cards with the defend keyword. This allows players to give anyone a defence amount. At the end of the turn all this defence goes away.

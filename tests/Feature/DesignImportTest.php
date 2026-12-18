@@ -163,7 +163,9 @@ class DesignImportTest extends TestCase
 
         $this->assertTrue(RulesConfig::where('key', 'startingOmen')->firstOrFail()->is_placeholder);
         $this->assertFalse(RulesConfig::where('key', 'goldCarriesOver')->firstOrFail()->is_placeholder);
-        $this->assertSame([0, 2], RulesConfig::where('key', 'omenPerCardPlayedRange')->firstOrFail()->raw_value);
+        // Whatever range the folder holds this week, a range comes in as the two numbers written.
+        $file = json_decode(File::get(base_path('design/data/rules-config.json')), true);
+        $this->assertSame($file['omenPerCardPlayedRange'], RulesConfig::where('key', 'omenPerCardPlayedRange')->firstOrFail()->raw_value);
     }
 
     public function test_it_is_safe_to_run_twice(): void

@@ -11,24 +11,26 @@
 | `runesmith.md` / `runesmith.json` | Character card, Runestone kit, 20 signature cards, 1 upgrade. Carve and Break are in the keyword library |
 
 ## Deck structure (decided, except where marked)
-- A deck is 20 signature cards plus 20 domain cards, 40 total.
+- A deck is 20 signature cards plus 25 domain cards, 45 total.
 - Building a deck pairs a character with **one** domain, and any domain will do. The domain is a
   choice made for that deck, not something a character owns.
-- A domain holds any number of cards. A deck takes 20 of them, so a domain of 32 leaves 12 to choose
-  between and a domain of exactly 20 leaves no choice at all.
-- Neutral (colourless) cards fill domain slots. They do not add to the 40.
-- Some of the 40 start in the player's own shop pile. Each card has a default `startZone` (deck or shop).
-- Upgrades are set aside outside the 40. The Smithy town action swaps a card for its upgrade.
+- A domain holds any number of cards. A deck takes 25 of them, so a domain of 32 leaves 7 to choose
+  between and a domain of exactly 25 leaves no choice at all.
+- Neutral (colourless) cards fill domain slots. They do not add to the 45.
+- Some of the 45 start in the player's own shop pile. Each card has a default `startZone` (deck or shop).
+- Upgrades are set aside outside the 45. The Smithy town action swaps a card for its upgrade.
 - The gold pouch is a card (signature, domain or neutral), not a character feature.
 - Hand size is set by the character. Players draw up to it in step 3 of the player phase.
 - A card bought from the shop goes on top of the deck. *(Decided: it was the bottom in this handoff.)* A future merchant character could buy to hand.
 - **A Hireling spends one use each time it is exhausted.** *(Decided.)* So a Hireling's abilities are
-  written as `Exhaust:`, not "once per round" or "once per phase". How many uses each one gets is
-  still a placeholder.
+  written as `{exhaust}:` (the Exhaust keyword), not "once per round" or "once per phase". Players
+  track uses with tokens: put the card's uses on it as it comes into play and take one off each
+  exhaust. When the last one goes, the Hireling is discarded *(placeholder)*, and it comes back with
+  its full uses. How many uses each one gets is still a placeholder.
 - **Deck runs out (placeholder):** shuffle the discard pile into a new deck and add 1 omen to the pool.
 
 ## New card fields
-`characterId`, `origin` (signature, domain, neutral), `type` (action, item, response), `goldCost`, `omenIcons` (0 to 2), `traits`, `keywords`, `qty`, `startZone` (deck, shop, play, upgrade), `shopCost`, `upgradesTo`, `upgradeOf`.
+`characterId`, `origin` (signature, domain, neutral), `type` (action, item, response), `goldCost`, `omenIcons` (0 to 3), `traits`, `keywords`, `qty`, `startZone` (deck, shop, play, upgrade), `shopCost`, `upgradesTo`, `upgradeOf`.
 Character fields: `health`, `handSize`, `ability` (name and text), `kit`, `title` and `story` (both empty for now).
 
 ## Changes to `rules-config.json`

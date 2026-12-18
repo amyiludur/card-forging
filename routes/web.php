@@ -62,7 +62,8 @@ Route::get('decks', [DeckBuilderController::class, 'index'])->name('decks.index'
 
 // A deck's query string saved under a name, offered on the deck builder.
 Route::post('saved-decks', [SavedDeckController::class, 'store'])->name('saved-decks.store');
-Route::delete('saved-decks/{savedDeck}', [SavedDeckController::class, 'destroy'])->name('saved-decks.destroy');
+Route::put('saved-decks/{savedDeck}', [SavedDeckController::class, 'update'])->name('saved-decks.update');
+Route::delete('saved-decks/{savedDeck}',[SavedDeckController::class, 'destroy'])->name('saved-decks.destroy');
 
 Route::get('domains', [DomainController::class, 'index'])->name('domains.index');
 Route::get('domains/create', [DomainController::class, 'create'])->name('domains.create');

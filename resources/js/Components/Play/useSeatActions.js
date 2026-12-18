@@ -1,6 +1,7 @@
-import { drawCards, locate, moveCard, playedZone, purchaseDestination, shuffle, tuckCard, upgradeCard, upgradeFor } from '../../goldfish';
+import { drawCards, exhaustOutcome, locate, moveCard, playedZone, purchaseDestination, refillUses, shuffle, toggleExhaust, tuckCard, upgradeCard, upgradeFor } from '../../goldfish';
 import { fastPlayOmen } from '../../fastPlay';
 import { hasDormant, isDormant } from '../../dormant';
+import { defendOnPlay, takeDamage } from '../../defend';
 
 /**
  * Every move a seat can make, as plain functions over the seat they are given.
@@ -41,21 +42,71 @@ export function useSeatActions({ seat, name, handSize, table }) {
     const move = (instance, to, end = 'top') =>
         act(`${cardOf(instance).name} ${moveLabel(to, end)}`, () => moveCard(seat.value, instance.uid, to, end));
 
-    /** Pays its gold, adds its omen, and lands where every played card lands. False when it cannot be paid for. */
-    const play = (instance) => {
+    /** How much playing this card defends for, or null — only an Action's {defend:X} (defend.js). */
+    const defendOf = (instance) => defendOnPlay(cardOf(instance));
+
+    /**
+     * The Defence a played card adds, as the words for the log and the change
+     * to make inside the move's act(). The seat is looked up when the move runs,
+     * by its place at the table, because undo swaps the session's objects out.
+     * No `defendIndex` is the player who played it.
+     */
+    const defending = (instance, defendIndex = null) => {
+        const amount = defendOf(instance) ?? 0;
+        if (amount <= 0) return { words: '', apply: () => {} };
+
+        const who = defendIndex === null ? 'themselves' : table.seatAt?.(defendIndex) === seat.value ? 'themselves' : table.nameAt?.(defendIndex);
+        const target = () => (defendIndex === null ? seat.value : table.seatAt?.(defendIndex));
+
+        return {
+            words: `, defended ${who} for ${amount}`,
+            apply: () => {
+                const to = target();
+                if (to) to.defence = (to.defence ?? 0) + amount;
+            },
+        };
+    };
+
+    /**
+     * Pays its gold, adds its omen, and lands where every played card lands. A
+     * Defend card also adds its Defence, to `defendIndex`'s seat when given and
+     * to this one otherwise — one act(), so one undo takes the lot back. False
+     * when it cannot be paid for.
+     */
+    const play = (instance, defendIndex = null) => {
         const card = cardOf(instance);
         const cost = Number(card.gold_cost ?? 0);
         const omen = Number(card.omen_icons ?? 0);
         if (!canAfford(cost)) return false;
+        const defence = defending(instance, defendIndex);
 
-        act(`played ${card.name}${cost ? ` for ${cost} gold` : ''}${omen ? `, +${omen} omen` : ''}`, () => {
+        act(`played ${card.name}${cost ? ` for ${cost} gold` : ''}${omen ? `, +${omen} omen` : ''}${defence.words}`, () => {
             seat.value.gold -= cost;
             if (omen) table.addOmen(omen);
-            moveCard(seat.value, instance.uid, playedZone(card), 'top');
+            defence.apply();
+            refillUses(moveCard(seat.value, instance.uid, playedZone(card), 'top'), cards());
         });
 
         return true;
     };
+
+    /**
+     * Damage to this player: off their Defence first, then their health, because
+     * defence stops all damage (the designer, 2026-11-26).
+     */
+    const damage = (amount = 1) => {
+        const defence = seat.value?.defence ?? 0;
+        const absorbed = Math.min(defence, amount);
+        const words = !absorbed ? '' : absorbed === amount ? ', absorbed by defence' : `, ${absorbed} absorbed by defence`;
+
+        act(`took ${amount} damage${words}`, () => takeDamage(seat.value, amount));
+    };
+
+    /** Defence by hand, for a card the table does not read. Never below 0. */
+    const setDefence = (delta) =>
+        act(`defence ${delta > 0 ? '+' : ''}${delta}`, () => {
+            seat.value.defence = Math.max(0, (seat.value.defence ?? 0) + delta);
+        });
 
     const destination = () => purchaseDestination(table.config?.shopPurchaseDestination);
     const destinationLabel = () => moveLabel(destination().zone, destination().end);
@@ -88,10 +139,13 @@ export function useSeatActions({ seat, name, handSize, table }) {
         const cost = Number(card.shop_cost ?? 0);
         if (omen === null || !canAfford(cost)) return false;
 
-        act(`bought ${card.name} for ${cost} gold and fast-played it${omen ? `, +${omen} omen` : ''}`, () => {
+        const defence = defending(instance);
+
+        act(`bought ${card.name} for ${cost} gold and fast-played it${omen ? `, +${omen} omen` : ''}${defence.words}`, () => {
             seat.value.gold -= cost;
             if (omen) table.addOmen(omen);
-            moveCard(seat.value, instance.uid, playedZone(card), 'top');
+            defence.apply();
+            refillUses(moveCard(seat.value, instance.uid, playedZone(card), 'top'), cards());
         });
 
         return true;
@@ -124,11 +178,19 @@ export function useSeatActions({ seat, name, handSize, table }) {
         act(`upgraded ${cardOf(instance).name} to ${cardOf(to).name}`, () => upgradeCard(seat.value, instance.uid, cards()));
     };
 
-    const toggleExhausted = (instance) =>
-        act(`${instance.exhausted ? 'readied' : 'exhausted'} ${cardOf(instance).name}`, () => {
-            const found = locate(seat.value, instance.uid);
-            if (found) found.card.exhausted = !found.card.exhausted;
-        });
+    /** Exhaust or ready; a Hireling spends a use, and its last one discards it (goldfish.js). */
+    const toggleExhausted = (instance) => {
+        const card = cardOf(instance);
+        const left = (instance.counter ?? 0) - 1;
+        const words = {
+            ready: `readied ${card.name}`,
+            exhaust: `exhausted ${card.name}`,
+            spend: `exhausted ${card.name}, ${left} use${left === 1 ? '' : 's'} left`,
+            last: `exhausted ${card.name} for its last use, and discarded it`,
+        }[exhaustOutcome(instance, card)];
+
+        act(words, () => toggleExhaust(seat.value, instance.uid, cards()));
+    };
 
     /**
      * A board card dealt to this player — a townsfolk. It lies in its own row,
@@ -228,6 +290,9 @@ export function useSeatActions({ seat, name, handSize, table }) {
         buy,
         fastPlayOf,
         fastPlay,
+        defendOf,
+        damage,
+        setDefence,
         destination,
         destinationLabel,
         draw,

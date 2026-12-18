@@ -57,7 +57,7 @@ class ScenarioController extends Controller
     public function show(Scenario $scenario): Response
     {
         $scenario->load([
-            'storyBeats',
+            'storyBeats.entityCards', 'storyBeats.boardCards',
             'boardCards.addedByBeat',
             'townActions',
             'entityCards.faces.cardType',

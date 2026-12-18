@@ -469,7 +469,9 @@ class CardPresenter
     {
         // A beat always belongs to a scenario, so its Dread rule is never in
         // doubt the way a module card's is.
-        $markup = $this->dreadOf($beat->scenario)->withName($beat->name);
+        $deck = $beat->deckCardsMarkup();
+        $board = $beat->boardCardsMarkup();
+        $markup = $this->dreadOf($beat->scenario)->withName($beat->name)->withBeat($deck, $board);
 
         return [
             'id' => $beat->id,
@@ -483,6 +485,10 @@ class CardPresenter
             'on_advance' => $beat->on_advance,
             ...$this->scaled('dread_change', $beat->dreadChange()),
             ...$this->dreadProps($beat->scenario),
+            // What {beatDeck} and {beatBoard} write out, as card text, so the
+            // browser's preview renders them the way the sheet does.
+            'beat_deck' => $deck,
+            'beat_board' => $board,
             'html' => [
                 'on_reach' => $markup->toHtml((string) $beat->on_reach, $this->autoIcons),
                 'advance' => $markup->toHtml((string) $beat->advance, $this->autoIcons),

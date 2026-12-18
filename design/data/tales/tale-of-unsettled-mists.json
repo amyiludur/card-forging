@@ -25,6 +25,15 @@
       "intro": null,
       "outro": "Mark how many buildings are set on fire\nMark the mayors happiness",
       "notes": "For each buildings Fire marked down on the campaign log, set a district on fire. If all buildings would be set on fire instead don't set the well on fire. If the well wouldnt be set on fire because of this, add 3{perPlayer}{omen}\nThe Mayors happiness becomes the value recorded"
+    },
+    {
+      "scenario": "meddler-in-the-dark",
+      "modules": [
+        "revolt-of-peasants"
+      ],
+      "intro": null,
+      "outro": null,
+      "notes": "For each buildings Fire marked down on the campaign log, set a district on fire. If all buildings would be set on fire instead don't set the well on fire. If the well wouldnt be set on fire because of this, add 3{perPlayer}{omen}"
     }
   ],
   "modes": [],

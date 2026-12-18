@@ -5,7 +5,7 @@
   "goldCarriesOver": false,
   "omenPerCardPlayedRange": [
     0,
-    2
+    3
   ],
   "omenPerTownAction": 1,
   "omenAtEndOfRound": 1,

@@ -449,4 +449,66 @@ class DeckBuildTest extends TestCase
 
         $this->assertNull(SavedDeck::find($deck->id));
     }
+
+    public function test_saving_a_new_deck_opens_it_in_the_builder(): void
+    {
+        $response = $this->post('/saved-decks', [
+            'name' => 'Main', 'character' => 'gunslinger', 'domain' => 'tide', 'take' => ['swell' => 3],
+        ]);
+
+        $deck = SavedDeck::firstWhere('name', 'Main');
+        $location = urldecode($response->headers->get('Location'));
+
+        $this->assertStringContainsString("deck={$deck->id}", $location);
+        $this->assertStringContainsString('take[swell]=3', $location);
+    }
+
+    public function test_the_builder_names_the_saved_deck_it_was_opened_from(): void
+    {
+        $deck = SavedDeck::create([
+            'name' => 'Main',
+            'build' => ['character' => 'gunslinger', 'domain' => 'tide', 'take' => ['swell' => 3]],
+        ]);
+
+        $this->get("/decks?deck={$deck->id}&character=gunslinger&domain=tide&take[swell]=3")->assertInertia(
+            fn ($page) => $page
+                ->where('editing.id', $deck->id)
+                ->where('editing.name', 'Main')
+                ->where('editing.character', 'gunslinger')
+                ->where('editing.take', ['swell' => 3])
+                ->where('saved.0.taken', 3)
+                ->where('saved.0.character_name', 'Gunslinger')
+        );
+
+        $this->get('/decks?deck=999999')->assertInertia(fn ($page) => $page->where('editing', null));
+    }
+
+    public function test_a_saved_deck_is_updated_in_place_and_keeps_its_id(): void
+    {
+        $deck = SavedDeck::create([
+            'name' => 'Main',
+            'build' => ['character' => 'gunslinger', 'domain' => 'tide', 'take' => ['swell' => 3]],
+        ]);
+
+        $this->put("/saved-decks/{$deck->id}", [
+            'name' => 'Main, renamed', 'character' => 'gunslinger', 'domain' => 'tide', 'take' => ['swell' => 5],
+        ])->assertRedirect();
+
+        $deck->refresh();
+        $this->assertSame('Main, renamed', $deck->name);
+        $this->assertSame(['swell' => 5], $deck->build['take']);
+        $this->assertSame(1, SavedDeck::count());
+    }
+
+    public function test_a_saved_deck_cannot_be_renamed_onto_another(): void
+    {
+        SavedDeck::create(['name' => 'Other', 'build' => ['character' => 'gunslinger', 'domain' => 'tide', 'take' => []]]);
+        $deck = SavedDeck::create(['name' => 'Main', 'build' => ['character' => 'gunslinger', 'domain' => 'tide', 'take' => []]]);
+
+        $this->put("/saved-decks/{$deck->id}", ['name' => 'Other', 'character' => 'gunslinger', 'domain' => 'tide'])
+            ->assertSessionHasErrors('name');
+
+        $this->assertSame('Main', $deck->fresh()->name);
+        $this->assertSame(2, SavedDeck::count());
+    }
 }

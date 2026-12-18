@@ -156,7 +156,7 @@ const menuFor = (entry, index) => ({
                     type="button"
                     class="table-btn py-0"
                     :class="shroudFirst ? 'table-btn-on' : ''"
-                    title="Shrouded: the first card of each reveal counts its omen cost, then comes out face down, its arrow and effect hidden until it resolves or is lit."
+                    title="Shrouded: the first card of each reveal counts as 1 omen whatever it costs, then comes out face down, its arrow and effect hidden until it resolves or is lit."
                     @click="emit('toggle-shroud-first')"
                 >
                     Shroud first card: {{ shroudFirst ? 'on' : 'off' }}

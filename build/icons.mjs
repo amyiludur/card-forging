@@ -15,6 +15,9 @@ const MAP = {
     damage: 'faBurst',
     dread: 'faSkull',
     health: 'faHeart',
+    // The Defence dial on the playtest table, which {defend:X} cards fill and
+    // damage empties before health. A keyword may pick it as its icon too.
+    defence: 'faShield',
     // v3.2: the sixth symbol, and the only one that stands for a count rather
     // than a thing. It is what an equation's perPlayer draws as, so a card can
     // say "1 + 1 per player" without the words. Entity Summons are faUsers, a

@@ -21,6 +21,11 @@ const props = defineProps({
     // And {omenAmount}: the omen the scenario's pool starts on — its own, or the
     // shared tunable number when it sets none. Null on the same cards.
     omenAmount: { type: String, default: null },
+    // On a story beat, what {beatDeck} and {beatBoard} write out: the cards
+    // marked as added by it, as card text. Null on every other card, where
+    // the tokens are not offered. Empty is a beat nothing is added by yet.
+    beatDeck: { type: String, default: null },
+    beatBoard: { type: String, default: null },
     // The name of the card this field is on, for {this}. Null means the text
     // is on no card — a scenario's rules, say — so the token is not offered.
     // An empty string is a card not named yet: offered, and reported as ?this.
@@ -72,10 +77,18 @@ const preview = computed(() =>
         dreadRule: props.dreadRule,
         dreadAmount: props.dreadAmount,
         omenAmount: props.omenAmount,
+        beatDeck: props.beatDeck,
+        beatBoard: props.beatBoard,
         cardName: props.cardName,
         autoIcons: true,
     })
 );
+
+// The two lists as the card prints them, for the insert buttons' tooltips.
+const beatListText = (list) =>
+    list
+        ? renderMarkup(list, { cards: cards.value }).replace(/<[^>]+>/g, '')
+        : 'No card is marked as added by this beat yet.';
 
 const showHelp = ref(false);
 
@@ -337,6 +350,27 @@ const insert = (token) => {
                     @click="insert('{omenAmount}')"
                 >
                     <Icon name="omen" class="mr-0.5" /> omenAmount
+                </button>
+            </template>
+            <template v-if="beatDeck !== null || beatBoard !== null">
+                <span class="w-full pt-1 text-[11px] text-stone-500">This beat's cards — every card marked "added by" it, so changing a card's beat changes this list:</span>
+                <button
+                    v-if="beatDeck !== null"
+                    type="button"
+                    class="rounded border border-stone-300 bg-white px-1.5 py-0.5 text-xs hover:border-stone-500"
+                    :title="`Entity cards: ${beatListText(beatDeck)}`"
+                    @click="insert('{beatDeck}')"
+                >
+                    beatDeck
+                </button>
+                <button
+                    v-if="beatBoard !== null"
+                    type="button"
+                    class="rounded border border-stone-300 bg-white px-1.5 py-0.5 text-xs hover:border-stone-500"
+                    :title="`Board cards: ${beatListText(beatBoard)}`"
+                    @click="insert('{beatBoard}')"
+                >
+                    beatBoard
                 </button>
             </template>
             <span class="w-full pt-1 text-[11px] text-stone-500">Tunable numbers — these update everywhere when the value changes:</span>

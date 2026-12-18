@@ -70,6 +70,14 @@ const OMEN_AMOUNT = /\{omenAmount\}/g;
 const PER_PLAYER = /\{perPlayer\}/g;
 
 /**
+ * The entity cards a story beat adds and the board cards it puts out, written
+ * as card text naming each. camelCase like {dreadRule}, so never a keyword.
+ * Matches Markup::BEAT_DECK and BEAT_BOARD.
+ */
+const BEAT_DECK = /\{beatDeck\}/g;
+const BEAT_BOARD = /\{beatBoard\}/g;
+
+/**
  * The name of the card the text is on. Lowercase, so it shares the keyword
  * namespace; the keywords editor refuses a keyword called "this", which is what
  * keeps it from colliding. Matches Markup::THIS_PATTERN.
@@ -164,6 +172,21 @@ const expandOmenAmount = (text, amount) => {
 };
 
 /**
+ * Write a beat's two lists into the text, matching Markup::expandBeatCards().
+ * The same substitution the Dread pair gets, never rescanned for either token.
+ */
+const expandBeatCards = (text, deck, board) => {
+    let out = text;
+    const writtenDeck = String(deck ?? '').trim();
+    const writtenBoard = String(board ?? '').trim();
+
+    if (writtenDeck !== '') out = out.replace(BEAT_DECK, () => writtenDeck);
+    if (writtenBoard !== '') out = out.replace(BEAT_BOARD, () => writtenBoard);
+
+    return out;
+};
+
+/**
  * {card:tentacle-lash} or {card:kraken/tentacle-lash}: another card's name.
  * Matches CardNames::PATTERN; App\Support\CardNames has the rules.
  */
@@ -228,16 +251,22 @@ const keywordHtml = (token, keyword, paths, number = '') => {
     return `<span class="${classes}" title="${escapeHtml(title)}">${body}</span>`;
 };
 
-export function renderMarkup(text, { icons = {}, paths = {}, config = {}, keywords = {}, cards = {}, dreadRule = null, dreadAmount = null, omenAmount = null, cardName = null, autoIcons = false } = {}) {
+export function renderMarkup(text, { icons = {}, paths = {}, config = {}, keywords = {}, cards = {}, dreadRule = null, dreadAmount = null, omenAmount = null, beatDeck = null, beatBoard = null, cardName = null, autoIcons = false } = {}) {
     // Mirrors Markup::toHtml(). The Dread rule goes in as the designer wrote it,
     // before anything else runs, so its own icons, keywords and numbers render
     // here exactly as they do on the scenario page. The two numbers follow it,
     // so a Dread effect that quotes either gets it. The card's name goes in
     // after them, so a Dread effect saying {this} names each card it is quoted on.
-    // Other cards' names last, so a Dread rule can name a card too.
+    // A beat's cards go in before {card:…} is resolved, because that is what
+    // the lists are written in. Other cards' names last, so a Dread rule can
+    // name a card too.
     const written = expandCards(
         expandName(
-            expandOmenAmount(expandDreadAmount(expandDreadRule(String(text ?? ''), dreadRule), dreadAmount), omenAmount),
+            expandBeatCards(
+                expandOmenAmount(expandDreadAmount(expandDreadRule(String(text ?? ''), dreadRule), dreadAmount), omenAmount),
+                beatDeck,
+                beatBoard,
+            ),
             cardName,
         ),
         cards,
@@ -259,6 +288,11 @@ export function renderMarkup(text, { icons = {}, paths = {}, config = {}, keywor
     // Same for the number: a module card has no scenario to read one off.
     out = out.replace(DREAD_AMOUNT, '<span class="markup-missing">?dreadAmount</span>');
     out = out.replace(OMEN_AMOUNT, '<span class="markup-missing">?omenAmount</span>');
+
+    // A beat's lists: text on a card that is no beat, or a beat no card is
+    // marked as added by.
+    out = out.replace(BEAT_DECK, '<span class="markup-missing">?beatDeck</span>');
+    out = out.replace(BEAT_BOARD, '<span class="markup-missing">?beatBoard</span>');
 
     // And for the name: text that is on no card, or a card with no name yet.
     // Before the token pass, so it never reads as an unknown token.

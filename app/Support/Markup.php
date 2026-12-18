@@ -17,6 +17,7 @@ use App\Models\RulesConfig;
  *   {dreadRule}                               the scenario's own Dread rule
  *   {dreadAmount}                             the Dread that scenario starts on
  *   {omenAmount}                              the omen that scenario's pool starts on
+ *   {beatDeck} {beatBoard}                    the cards a story beat adds
  *   {this}                                    the name of the card it is on
  *   {card:tentacle-lash}                      the name of another card
  *
@@ -33,6 +34,12 @@ use App\Models\RulesConfig;
  * pair for the number the dial starts on — and, like every other number on a
  * printed card, it prints the designer's equation rather than working it out,
  * because a card cannot know how many people are at the table.
+ *
+ * {beatDeck} and {beatBoard} are a story beat's own: the entity cards marked
+ * as added by that beat, and its board cards, written out as a list — "3
+ * {card:kraken/grasping-depths} and {card:kraken/the-abyss}". The list is the
+ * tool's; the sentence around it ("Shuffle {beatDeck} into the entity deck")
+ * stays the designer's, so the tool never writes a rule.
  *
  * {this} is the card's own name, so text can say "Discard {this}" and keep
  * saying the right thing when the card is renamed or copied.
@@ -100,6 +107,16 @@ class Markup
     private const PER_PLAYER = '/\{perPlayer\}/';
 
     /**
+     * The entity cards a story beat adds to the deck, and the board cards it
+     * puts out. camelCase like {dreadRule}, and for the same reason: each
+     * names something read off the card's own record, so it can never collide
+     * with a keyword the designer names.
+     */
+    private const BEAT_DECK = '/\{beatDeck\}/';
+
+    private const BEAT_BOARD = '/\{beatBoard\}/';
+
+    /**
      * The name of the card the text is on. Lowercase, so unlike {dreadRule}
      * it does share the keyword namespace: {@see reservedTokens()} is what
      * stops a keyword from ever being called "this".
@@ -137,6 +154,9 @@ class Markup
         // page whose text names no card never queries for them, and one
         // shared by every per-card copy, so a sheet that does queries once.
         private ?\Closure $cards = null,
+        // What {beatDeck} and {beatBoard} write out: on a story beat only.
+        private ?string $beatDeck = null,
+        private ?string $beatBoard = null,
     ) {
     }
 
@@ -172,7 +192,12 @@ class Markup
      */
     public function withDread(?string $rule, ?string $amount, ?string $omen = null): self
     {
-        return new self($this->config, $this->keywords, $rule, $amount, $this->cardName, $omen, $this->cards);
+        $copy = clone $this;
+        $copy->dreadRule = $rule;
+        $copy->dreadAmount = $amount;
+        $copy->omenAmount = $omen;
+
+        return $copy;
     }
 
     /**
@@ -184,7 +209,27 @@ class Markup
      */
     public function withName(?string $name): self
     {
-        return new self($this->config, $this->keywords, $this->dreadRule, $this->dreadAmount, $name, $this->omenAmount, $this->cards);
+        $copy = clone $this;
+        $copy->cardName = $name;
+
+        return $copy;
+    }
+
+    /**
+     * The same markup, on one story beat: {beatDeck} writes out the entity
+     * cards it adds and {beatBoard} the board cards it puts out, each as card
+     * text naming them — {@see \App\Models\StoryBeat::deckCardsMarkup()}.
+     *
+     * Set per card, like the name. Null or empty is a card that is no beat, or
+     * a beat nothing is marked as added by, and the token is reported.
+     */
+    public function withBeat(?string $deck, ?string $board): self
+    {
+        $copy = clone $this;
+        $copy->beatDeck = $deck;
+        $copy->beatBoard = $board;
+
+        return $copy;
     }
 
     /**
@@ -213,6 +258,9 @@ class Markup
         $text = $this->expandDreadAmount($text);
         // The starting omen, after the rule for the same reason.
         $text = $this->expandOmenAmount($text);
+        // A beat's cards, before {card:…} is resolved, because that is what
+        // the lists are written in.
+        $text = $this->expandBeatCards($text);
         // After both, so a Dread effect saying {this} names each card it is
         // quoted on.
         $text = $this->expandName($text);
@@ -261,6 +309,11 @@ class Markup
             '<span class="markup-missing">?omenAmount</span>',
             $escaped
         );
+
+        // A beat's lists: text on a card that is no beat, or a beat no card
+        // is marked as added by.
+        $escaped = preg_replace(self::BEAT_DECK, '<span class="markup-missing">?beatDeck</span>', $escaped);
+        $escaped = preg_replace(self::BEAT_BOARD, '<span class="markup-missing">?beatBoard</span>', $escaped);
 
         // And for the name: text that is on no card, or a card with no name
         // yet. Before the token pass, so it never reads as an unknown token.
@@ -441,6 +494,7 @@ class Markup
         $text = $this->expandDreadRule($text);
         $text = $this->expandDreadAmount($text);
         $text = $this->expandOmenAmount($text);
+        $text = $this->expandBeatCards($text);
         $text = $this->expandName($text);
         $text = $this->expandCards($text);
 
@@ -581,6 +635,23 @@ class Markup
         return $amount === ''
             ? $text
             : preg_replace_callback(self::OMEN_AMOUNT, fn (): string => $amount, $text);
+    }
+
+    /**
+     * Write a beat's two lists into the text: the same substitution the Dread
+     * pair gets, never rescanned for either token.
+     */
+    private function expandBeatCards(string $text): string
+    {
+        foreach ([self::BEAT_DECK => $this->beatDeck, self::BEAT_BOARD => $this->beatBoard] as $pattern => $list) {
+            $list = trim((string) $list);
+
+            if ($list !== '') {
+                $text = preg_replace_callback($pattern, fn (): string => $list, $text);
+            }
+        }
+
+        return $text;
     }
 
     /**

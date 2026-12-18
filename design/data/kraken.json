@@ -53,16 +53,16 @@
       "flavour": "The harbour bells ring. Something is testing the moorings.",
       "onReach": null,
       "advance": "Destroy 2 {card:kraken/tentacle}s during this beat, or resolve {card:kraken/the-kraken-stirs}.",
-      "onAdvance": "Shuffle 3 {card:kraken/howling-gale} into the entity deck.",
+      "onAdvance": "Shuffle {beatDeck} into the entity deck.",
       "dreadChange": 0
     },
     {
       "order": 2,
       "name": "Storm Front",
       "flavour": "The sky closes in, and the water begins to turn.",
-      "onReach": "Put the {card:kraken/whirlpool} into play.",
+      "onReach": "Put the {beatBoard} into play.",
       "advance": "Destroy the {card:kraken/whirlpool}.",
-      "onAdvance": "Shuffle 3 {card:kraken/grasping-depths} and {card:kraken/the-abyss} into the entity deck.",
+      "onAdvance": "Shuffle {beatDeck} into the entity deck.",
       "dreadChange": 1
     },
     {
@@ -71,7 +71,7 @@
       "flavour": "The Ocean holds its breath.",
       "onReach": null,
       "advance": "Destroy every {card:kraken/tentacle} at the same time (at least one destroyed this beat), or resolve {card:kraken/the-abyss}.",
-      "onAdvance": "Remove {card:kraken/the-ocean}. Shuffle 3 {card:kraken/death-throes} into the entity deck.",
+      "onAdvance": "Remove {card:kraken/the-ocean}. Shuffle {beatDeck} into the entity deck.",
       "dreadChange": 1
     },
     {

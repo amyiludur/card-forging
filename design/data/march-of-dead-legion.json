@@ -67,25 +67,25 @@
       "flavour": "The chapel bell tolls at sunset with no hand on the rope.",
       "onReach": null,
       "advance": "Destroy 3 {card:march-of-dead-legion/risen} during this beat, the March reaches 3, or resolve {card:march-of-dead-legion/the-barrows-stir}.",
-      "onAdvance": "Shuffle 3 {card:march-of-dead-legion/roll-call} into the entity deck.",
+      "onAdvance": "Shuffle {beatDeck} into the entity deck.",
       "dreadChange": 0
     },
     {
       "order": 2,
       "name": "Mist on the Fields",
       "flavour": "It rolls in low and silent, and something keeps step inside it.",
-      "onReach": "Put {card:march-of-dead-legion/the-mist} into play.",
+      "onReach": "Put {beatBoard} into play.",
       "advance": "The March reaches 6, or destroy 4 {card:march-of-dead-legion/risen} during this beat.",
-      "onAdvance": "Shuffle 3 {card:march-of-dead-legion/grave-muster} and 2 {card:march-of-dead-legion/the-dead-come-home} into the entity deck.",
+      "onAdvance": "Shuffle {beatDeck} into the entity deck.",
       "dreadChange": 1
     },
     {
       "order": 3,
       "name": "The Standard Raised",
       "flavour": "A banner three hundred years old rises over the barrows.",
-      "onReach": "Put {card:march-of-dead-legion/the-standard} into play.",
+      "onReach": "Put {beatBoard} into play.",
       "advance": "Destroy {card:march-of-dead-legion/the-standard}.",
-      "onAdvance": "Shuffle 3 {card:march-of-dead-legion/one-last-push} into the entity deck.",
+      "onAdvance": "Shuffle {beatDeck} into the entity deck.",
       "dreadChange": 1
     },
     {

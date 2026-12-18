@@ -28,6 +28,11 @@ class DeckBuilderController extends Controller
         $domain = Domain::with('cards')->where('slug', $request->string('domain'))->first();
 
         $build = DeckBuild::for($character, $domain, DeckBuild::takeFromRequest($request));
+
+        // The saved deck being edited, when the page was opened from one. The
+        // query string is still the build; this only names what it is being
+        // compared against, so the page can say whether it has changed.
+        $editing = $request->filled('deck') ? SavedDeck::find($request->integer('deck')) : null;
         $presenter = CardPresenter::make();
         $taking = $build->taking();
 
@@ -84,18 +89,49 @@ class DeckBuilderController extends Controller
             'warnings' => $build->warnings(),
             // Saved builds, offered the same way a print preset is: pick one
             // from the list and it is applied straight to the query string.
-            'saved' => $this->saved(),
+            'saved' => $this->saved($build->rule()['domain']),
+            'editing' => $editing === null ? null : $this->editing($editing),
         ]);
     }
 
-    private function saved(): array
+    /**
+     * Every saved deck, with enough beside its name to tell two apart in a
+     * list: who, which domain, and how far through its picks it is.
+     */
+    private function saved(int $domainRule): array
     {
+        $characters = Character::pluck('name', 'slug');
+        $domains = Domain::pluck('name', 'slug');
+
         return SavedDeck::orderBy('name')->get()
             ->map(fn (SavedDeck $deck) => [
                 'id' => $deck->id,
                 'name' => $deck->name,
                 'build' => $deck->build,
+                'character_name' => $characters[$deck->build['character'] ?? ''] ?? null,
+                'domain_name' => $domains[$deck->build['domain'] ?? ''] ?? null,
+                'taken' => (int) array_sum($deck->build['take'] ?? []),
+                'domain_rule' => $domainRule,
             ])
             ->all();
+    }
+
+    /**
+     * The saved deck as the builder would show it. Its take map goes through
+     * the same caps the page applies, so a saved deck that asks for more than
+     * the pool now prints is not reported as changed the moment it is opened.
+     */
+    private function editing(SavedDeck $deck): array
+    {
+        $character = Character::with('cards')->where('slug', $deck->build['character'] ?? '')->first();
+        $domain = Domain::with('cards')->where('slug', $deck->build['domain'] ?? '')->first();
+
+        return [
+            'id' => $deck->id,
+            'name' => $deck->name,
+            'character' => $character?->slug,
+            'domain' => $domain?->slug,
+            'take' => (object) DeckBuild::for($character, $domain, $deck->build['take'] ?? [])->taking(),
+        ];
     }
 }

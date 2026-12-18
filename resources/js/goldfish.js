@@ -221,6 +221,57 @@ export const goldAfterGoldStep = (current, perRound, carriesOver = false) => {
 export const playedZone = (card) => (card?.type === 'item' || card?.type === 'hireling' ? 'play' : 'discard');
 
 /**
+ * What exhausting (or readying) a card in play will do. A Hireling spends one
+ * use each time it is exhausted — decided — and the use that empties it is its
+ * `last`: it is discarded (the designer's placeholder, 2026-11-29). Readying
+ * gives nothing back. A Hireling with no uses printed, or one whose counter is
+ * already at 0 by hand (a Seal of Loyalty's, say), only exhausts: the table
+ * does not read card text, so it cannot tell why.
+ */
+export function exhaustOutcome(instance, card) {
+    if (instance?.exhausted) return 'ready';
+    if (card?.type !== 'hireling' || card.uses == null || !((instance?.counter ?? 0) > 0)) return 'exhaust';
+
+    return instance.counter === 1 ? 'last' : 'spend';
+}
+
+/**
+ * Turns a card in play sideways or upright, spending a Hireling's use as
+ * `exhaustOutcome` says. A Hireling discarded for its last use is turned
+ * upright and given its full uses back, the way a card is picked up: the next
+ * time it comes out it has its whole term again. Returns the outcome.
+ */
+export function toggleExhaust(seat, uid, cardsById) {
+    const found = locate(seat, uid);
+    if (!found) return null;
+
+    const card = found.card;
+    const outcome = exhaustOutcome(card, cardsById[card.id]);
+
+    if (outcome === 'ready') {
+        card.exhausted = false;
+        return outcome;
+    }
+
+    card.exhausted = true;
+    if (outcome === 'spend' || outcome === 'last') card.counter -= 1;
+    if (outcome === 'last') {
+        moveCard(seat, uid, 'discard');
+        refillUses(card, cardsById);
+    }
+
+    return outcome;
+}
+
+/** A Hireling coming into play is given its full uses. Any other card keeps its counter. */
+export function refillUses(instance, cardsById) {
+    const card = cardsById[instance?.id];
+    if (instance && card?.type === 'hireling' && card.uses != null) instance.counter = Number(card.uses);
+
+    return instance;
+}
+
+/**
  * Where a bought card goes, from `shopPurchaseDestination`. The designer has
  * decided on the top of the deck; this still only reads the tunable number,
  * and anything it does not recognise falls back to that.

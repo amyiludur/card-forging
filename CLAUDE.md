@@ -93,6 +93,7 @@ access to Debian's package repositories. Treat them as unverified until someone 
 | `resources/js/Components/Play/useSeatActions.js` | every move a seat makes — the one place click, menu, drag and hotkey meet |
 | `resources/js/Layouts/TableLayout.vue` | the playtest table's full-screen shell and its shared CSS |
 | `resources/js/omenReveal.js` | the reveal step: how many cards one omen pool brings out |
+| `resources/js/defend.js` | `{defend:X}`: how much a card defends for, and damage taken through Defence |
 | `resources/js/boardDeal.js` | board cards dealt one to each seat at Start, the rest kept aside |
 | `app/Models/Tale.php` | a campaign box: its steps, modes, log entries, own cards, rewards and modules |
 | `resources/js/Pages/Tales/` | `/tales`: the list, the form, and a Tale's five tabs |
@@ -201,6 +202,19 @@ access to Debian's package repositories. Treat them as unverified until someone 
   so a Dread rule can name a card; `toPlain()` writes the name and leaves an unanswered one as
   typed; `card` is in `Markup::reservedTokens()`. Two halves: `expandCards`/`resolveCard` in
   `markup.js`, and every browser options object passes `cards` beside `keywords`.
+- **`{beatDeck}` and `{beatBoard}` are a story beat's own cards, and the list is the tool's.** Each
+  writes out every entity card (deck) or board card (board) whose **Added by beat** is that beat, as
+  card text — `3 {card:kraken/grasping-depths} and {card:kraken/the-abyss}` — so marking a card on
+  another beat moves it off this one's card, and a rename follows because the list is `{card:…}`
+  references. The count is the card's `qty`, never a board card's print run. **The sentence around
+  it stays the designer's** (`Shuffle {beatDeck} into the entity deck.`), so the tool never writes
+  a rule. `StoryBeat::deckCardsMarkup()` / `boardCardsMarkup()` build the lists,
+  `Markup::withBeat()` takes both, and they travel to the browser as `beat_deck` / `beat_board`
+  beside `dread_rule`; expanded after the Dread trio and before `{card:}`. camelCase, so never a
+  keyword. Any card that is not a beat, or a beat nothing is added by, prints the red `?beatDeck`;
+  `toPlain()` leaves an unfilled one as typed, and `design:export` writes the token. The beats in
+  `design/` still spell their cards out by hand — switching them over is the designer's edit. Two
+  halves: `expandBeatCards` in `Markup.php` and `markup.js`.
 - **A number can be an equation counting the players, and the equation is the value.** `PlayerScaled`
   (and `resources/js/playerScaled.js`, the other half) reads `1 + 1perPlayer`, `2 * 1perPlayer`,
   `3 + 2(perPlayer)` — whole numbers, `perPlayer`, `+ - *`, brackets, and a number next to a bracket
@@ -476,8 +490,34 @@ access to Debian's package repositories. Treat them as unverified until someone 
   stores `awake`, and `moveCard` drops it whenever a card leaves play, so a Rune back in play is
   dormant again; an upgrade swapped in place keeps it. **Waking is free**: Carve's omen cost is card
   text, and whether the table should charge it is the designer's call, not taken.
+- **A Hireling's uses are the table's, because they are its type and not its text.** A card's
+  `counter` starts at its `uses`; exhausting a Hireling takes one off and the last one discards it
+  (the designer's placeholder, 2026-11-29), upright and refilled. Readying gives none back, and
+  playing one from hand or Fast Play refills it; a free move into play keeps its counter.
+  `exhaustOutcome` / `toggleExhaust` / `refillUses` in `goldfish.js` are the rule, tested in
+  `tests/js/hirelingUses.test.mjs`. A Hireling with no uses, or one whose counter was set to 0 by
+  hand (a Seal of Loyalty's), only exhausts. `{exhaust}` is a keyword like any other — the table
+  does not read it; exhausting is the click it always was.
+- **Defend is the third, and the one that adds a dial.** `resources/js/defend.js` finds `{defend}`
+  or `{defend:X}` (bare is 1) in a player card's text. Playing an **Action** that says it adds X
+  to a player's **Defence** (`defendOnPlay`); on an Item or a Rune the keyword only prints, because
+  it does its Defend later, in play ("at the start of each round"), and the dial is for that — the
+  designer's call (2026-11-26). Playing: a click or a drop into play defends the player who played it, the hand card's
+  right-click menu has *Play, defend <name>* for everyone else (`useSeatActions.play(instance,
+  index)`), and a Fast Play defends the buyer — all inside the play's one `act()`, so one undo
+  takes the lot back. Health's − is `useSeatActions.damage()`, which takes from Defence first,
+  because defence stops **all** damage, and End of round clears every seat's Defence to 0 — the
+  designer's calls (2026-11-26). `seat.defence` is session state; a save from before it is given
+  0 where the other dials get their defaults. The keyword row, the rulebook's words and whether
+  the old "Prevent N damage" cards become Defend cards are the designer's. `npm run test:js` runs
+  `tests/js/` under `node --test` — the first JS tests here, for the pure half only.
+  Spec: `docs/superpowers/specs/2026-11-26-defend-keyword-design.md`.
 - **Shrouded is a switch on the storyline, not something read off the Mist.** `session.shroudFirst`
-  deals the first card of each reveal face down (its cost still counts). The storyline only *reports*
+  deals the first card of each reveal face down, and it counts **1** towards the reveal whatever it
+  prints, because a printed cost counting would give the card away. A Shrouded **X** card counts
+  **2**, and that 2 is its X; it never ends the reveal the way a face-up X card does, so the Dread
+  check still applies. Both the designer's calls (2026-11-26): `SHROUDED_COST` and
+  `SHROUDED_X_COST` in `omenReveal.js`. The storyline only *reports*
   when a board card in play says `{shrouded}` and the switch disagrees. A face-down card hides
   the half the card after it resolves, is left out of the zoom, turns up when ticked off as resolved,
   and never goes onto the discard face down, because the discard's top arrow is read by the next line.
@@ -595,7 +635,7 @@ access to Debian's package repositories. Treat them as unverified until someone 
   without that guard, "every card whose character is null" would sweep in every domain card there is.
 - **A character does not have a domain, and a domain does not have characters.** They are two
   separate things and neither is a column on the other. The place they meet is **deck building**:
-  `/decks` pairs one character with one domain and takes 20 of its cards. Do not put the pairing back
+  `/decks` pairs one character with one domain and takes 25 of its cards. Do not put the pairing back
   on either row — that was tried and it was wrong.
 - **A built deck is not stored — the query string is still the deck.** The whole build — character,
   domain, and how many copies of each pool card — lives there, the way a scenario's chosen modules
@@ -612,6 +652,13 @@ access to Debian's package repositories. Treat them as unverified until someone 
   is added for a saved deck. Saving under a name already in use overwrites it, like a print preset.
   This does not reopen the pairing question two rules up: a saved deck still is not a column on
   `characters` or `domains`.
+  **`?deck=<id>` names the saved deck the build was opened from**, and nothing more: the rest of
+  the query is still the build. The page compares the two (`editing.take` is capped the way the
+  page caps one, so a deck is not "changed" the moment it opens) and offers Save, which is
+  `PUT /saved-decks/{id}` and keeps the id the playtest table keys seats by — so a rename is
+  refused when another deck already has the name, rather than overwriting it the way `POST` does.
+  The take map lives in the page while you click and is sent 250 ms later; the server's map is
+  only taken back when nothing newer is waiting, which is what stops two quick clicks counting once.
 - **A pool is not 20 cards; it is what 20 are chosen from.** So a pool bigger than the slot count is
   the point — `pool_left` is what a deck leaves behind — and the only wrong pool is one too small to
   supply a deck. Never warn about a big pool, and never make a domain default to 20.
@@ -914,7 +961,7 @@ access to Debian's package repositories. Treat them as unverified until someone 
 
 ## Open questions this code deliberately does not answer
 
-`design/rules/05-decisions-and-open-questions.md` has 21 of them. Four are wired to config rather
+`design/rules/05-decisions-and-open-questions.md` has 24 of them. Four are wired to config rather
 than settled in code, and must stay that way until the designer decides:
 
 - **Which arrow a split card uses** (question 1) and **what the first card in a row uses**
@@ -933,16 +980,17 @@ the words are the game's. `design/data/keywords.json` is written on export once 
 write, and read on import; a design folder with none does not grow the file.
 
 `design/players/README.md` now records what the designer has settled about domains: building a deck
-pairs a character with **one** domain, **any** domain will do, and the deck takes **20 cards out of
-it**. Which 20 is a per-deck choice and is deliberately not stored.
+pairs a character with **one** domain, **any** domain will do, and the deck takes **25 cards out of
+it**. Which 25 is a per-deck choice and is deliberately not stored.
 
 The player handoff (`design/players/README.md`) ends with seven things to check in playtesting, and
 four more open questions sit inside the character notes. None of them are the tool's to answer.
 
 The **Hireling** is the v3.1 handoff's own addition, and every rule behind it is a placeholder the
-designer flagged as one: how many uses a card gets, what a sacrifice prevents, **where a sacrificed
-Hireling goes** (removed from the game is only the default), whether exhaust should replace the
-"once per round" wording on item cards, and what an upgrade does to one. The tool holds the two
+designer flagged as one: how many uses a card gets, whether exhaust should replace the "once per
+round" wording on item cards, and what an upgrade does to one. Sacrifice has a placeholder answer
+now (2026-11-29): it prevents damage equal to the sacrifice value and removes the Hireling from the
+game — the table has no sacrifice button; it is the free move *out of the game*. The tool holds the two
 numbers, prints them and reports what does not line up. It settles none of them, and
 `maxHirelingsInPlay` is a placeholder in the tunable numbers for the same reason.
 

@@ -19,9 +19,13 @@ import TableCard from './TableCard.vue';
  * used while it burns to put itself out, so the table counts the fires and
  * leaves the rule to the players — it does not read card text.
  *
+ * And a district can carry counters, for whatever a card keeps on one — the
+ * same plain count a board card has, with the same right-click +1 / −1. What
+ * the counters mean is the card's to say; the table only keeps the number.
+ *
  * Opened as a tray over the seat dock, it acts for the seat that is laid out
  * there — the other seats use the town from their own tab. Clicking a district
- * uses it; closing one or setting it on fire is on right-click.
+ * uses it; closing one, setting it on fire and its counters are on right-click.
  */
 const props = defineProps({
     town: { type: Array, default: () => [] },
@@ -32,7 +36,7 @@ const props = defineProps({
     width: { type: Number, default: 120 },
 });
 
-const state = (district) => props.districts[district.id] ?? { closed: false, burning: false };
+const state = (district) => props.districts[district.id] ?? { closed: false, burning: false, counter: 0 };
 
 const burningCount = computed(() => props.town.filter((district) => state(district).burning).length);
 
@@ -58,6 +62,11 @@ const toggleClosed = (district) =>
 const toggleBurning = (district) =>
     props.table.act(`${district.name} ${state(district).burning ? 'put out' : 'set on fire'}`, () => {
         props.districts[district.id] = { ...state(district), burning: !state(district).burning };
+    });
+
+const adjustCounter = (district, delta) =>
+    props.table.act(`${district.name} counter ${delta > 0 ? '+' : ''}${delta}`, () => {
+        props.districts[district.id] = { ...state(district), counter: Math.max(0, (state(district).counter ?? 0) + delta) };
     });
 
 const zoomIn = (index) => props.table.zoom(props.town, index, 'town');
@@ -86,6 +95,8 @@ const menuFor = (district, index) => ({
             disabled: !!blocked(district),
             action: () => tryUse(district),
         },
+        { label: 'Counter +1', hint: `${state(district).counter ?? 0} now`, action: () => adjustCounter(district, 1) },
+        { label: 'Counter −1', disabled: !state(district).counter, action: () => adjustCounter(district, -1) },
         { label: state(district).burning ? 'Put the fire out' : 'Set on fire', action: () => toggleBurning(district) },
         { label: state(district).closed ? 'Reopen' : 'Close (Marked…)', action: () => toggleClosed(district) },
         { label: 'View full size', action: () => zoomIn(index) },
@@ -125,14 +136,23 @@ const menuFor = (district, index) => ({
                     >
                         <Icon name="fire" /> on fire
                     </span>
-                    <span
-                        class="badge absolute bottom-1 left-1/2 -translate-x-1/2 whitespace-nowrap"
-                        :class="state(district).closed ? 'bg-red-700 text-red-50' : blocked(district) ? 'bg-stone-950/85 text-stone-300' : 'bg-amber-500 text-stone-950'"
-                    >
-                        <template v-if="state(district).closed">closed</template>
-                        <template v-else-if="seat && used(district, seat)">used</template>
-                        <template v-else-if="seat">{{ costFor(district, seat) }}g</template>
-                    </span>
+                    <div class="absolute bottom-1 left-1/2 flex -translate-x-1/2 items-center gap-1">
+                        <span
+                            v-if="state(district).counter"
+                            class="badge whitespace-nowrap bg-stone-950/85 text-stone-100"
+                            title="Counters on this district. Right-click to add or take one off."
+                        >
+                            ● {{ state(district).counter }}
+                        </span>
+                        <span
+                            class="badge whitespace-nowrap"
+                            :class="state(district).closed ? 'bg-red-700 text-red-50' : blocked(district) ? 'bg-stone-950/85 text-stone-300' : 'bg-amber-500 text-stone-950'"
+                        >
+                            <template v-if="state(district).closed">closed</template>
+                            <template v-else-if="seat && used(district, seat)">used</template>
+                            <template v-else-if="seat">{{ costFor(district, seat) }}g</template>
+                        </span>
+                    </div>
                 </template>
             </TableCard>
         </div>

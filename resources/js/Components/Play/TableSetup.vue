@@ -66,6 +66,10 @@ const characterOf = (deck) => props.characterBySlug[deck.character];
 // locked on, above them — never again as a toggle that would do nothing.
 const modules = computed(() => [...props.available, ...props.others].filter((m) => !props.fixedModules.includes(m.slug)));
 const taleModules = computed(() => props.tale?.modules ?? props.fixedModules.map((slug) => ({ slug, name: slug })));
+// Fewer modules than the scenario asks for is named, never refused: a
+// playtest with none is still a playtest. `chosen` already holds the Tale's.
+const modulesRequired = computed(() => props.scenario.modules_required ?? 0);
+const modulesShort = computed(() => props.chosen.length < modulesRequired.value);
 </script>
 
 <template>
@@ -136,8 +140,13 @@ const taleModules = computed(() => props.tale?.modules ?? props.fixedModules.map
                 </p>
 
                 <!-- Modules -->
-                <template v-if="modules.length || taleModules.length">
+                <template v-if="modules.length || taleModules.length || modulesShort">
                     <h3 class="table-label mb-2 mt-6">Modules</h3>
+
+                    <p v-if="modulesShort" class="mb-2 text-xs text-amber-300">
+                        {{ chosen.length ? `${chosen.length} chosen` : 'None chosen' }} —
+                        {{ scenario.name }} asks for {{ modulesRequired }} {{ modulesRequired === 1 ? 'module' : 'modules' }}.
+                    </p>
 
                     <!-- The Tale's choice for this scenario: always on, shown once. -->
                     <template v-if="taleModules.length">

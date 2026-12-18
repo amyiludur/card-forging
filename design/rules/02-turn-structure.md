@@ -13,11 +13,12 @@ A round has two phases. Players act first, then the entity.
 
 ### Player phase
 1. **Reveal.** Reveal cards from the top of the entity deck until their total omen cost meets or exceeds the omen pool. Then empty the omen pool.
+   - **Player-count surcharge:** at 3 or more players, each revealed card costs 1 more omen than printed for every player beyond the second (+1 at 3 players, +2 at 4). The surcharge counts towards meeting the pool.
    - **Dread:** if fewer than X cards were revealed, the scenario's Dread effect happens now, after the pool is emptied. A pool of 0 reveals no cards, so it always triggers Dread.
    - **X-cost cards:** the card's cost equals the omen still unmatched, so it ends the reveal.
    - Revealed cards form the **storyline**, laid out in a row in reveal order. Each card's arrow points at the half of the next card it applies to, so the active half of every split card is visible now.card.
 2. **Actions.** Players act in any order and can pass. They can:
-   - Play cards. Each card played adds omen equal to its omen icons (0 to 2, placeholder).
+   - Play cards. Each card played adds omen equal to its omen icons (0 to 3, placeholder).
    - Buy from the shop.
    - Use the town.
    - Attack board cards and mitigate the storyline (defend, prevent, **Redirect**).

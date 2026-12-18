@@ -32,6 +32,10 @@ const form = useForm({
 const dreadRule = computed(() => props.beat.dread_rule ?? '');
 const dreadAmount = computed(() => props.beat.dread_amount ?? '');
 const omenAmount = computed(() => props.beat.omen_amount ?? '');
+// The cards marked as added by this beat, for {beatDeck} and {beatBoard}.
+// Always strings here, so the two are always offered on a beat.
+const beatDeck = computed(() => props.beat.beat_deck ?? '');
+const beatBoard = computed(() => props.beat.beat_board ?? '');
 
 // form.data() holds only what is editable, so the two are put back for the
 // preview: they are the scenario's, not the beat's.
@@ -40,6 +44,8 @@ const previewBeat = computed(() => ({
     dread_rule: props.beat.dread_rule ?? null,
     dread_amount: props.beat.dread_amount ?? null,
     omen_amount: props.beat.omen_amount ?? null,
+    beat_deck: props.beat.beat_deck ?? null,
+    beat_board: props.beat.beat_board ?? null,
 }));
 
 watch(() => props.beat, (beat) => form.defaults(beat).reset(), { deep: true });
@@ -112,9 +118,9 @@ const destroy = () => {
 
             <ArtField :form="form" kind="beat" :name="form.name" :missing="beat.art_missing ?? false" />
 
-            <MarkupField v-model="form.on_reach" label="On reach" :rows="2" :dread-rule="dreadRule" :dread-amount="dreadAmount" :omen-amount="omenAmount" :card-name="form.name ?? ''" />
-            <MarkupField v-model="form.advance" label="Advance trigger" :rows="2" :dread-rule="dreadRule" :dread-amount="dreadAmount" :omen-amount="omenAmount" :card-name="form.name ?? ''" />
-            <MarkupField v-model="form.on_advance" label="On advance" :rows="2" :dread-rule="dreadRule" :dread-amount="dreadAmount" :omen-amount="omenAmount" :card-name="form.name ?? ''" />
+            <MarkupField v-model="form.on_reach" label="On reach" :rows="2" :dread-rule="dreadRule" :dread-amount="dreadAmount" :omen-amount="omenAmount" :beat-deck="beatDeck" :beat-board="beatBoard" :card-name="form.name ?? ''" />
+            <MarkupField v-model="form.advance" label="Advance trigger" :rows="2" :dread-rule="dreadRule" :dread-amount="dreadAmount" :omen-amount="omenAmount" :beat-deck="beatDeck" :beat-board="beatBoard" :card-name="form.name ?? ''" />
+            <MarkupField v-model="form.on_advance" label="On advance" :rows="2" :dread-rule="dreadRule" :dread-amount="dreadAmount" :omen-amount="omenAmount" :beat-deck="beatDeck" :beat-board="beatBoard" :card-name="form.name ?? ''" />
 
             <div class="flex items-center gap-3">
                 <button type="submit" class="btn-primary" :disabled="form.processing">Save beat</button>

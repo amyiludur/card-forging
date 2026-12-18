@@ -33,6 +33,9 @@ const markupOptions = computed(() => ({
     dreadAmount: props.card.dread_amount ?? null,
     // {omenAmount} travels the same way: the omen that scenario's pool starts on.
     omenAmount: props.card.omen_amount ?? null,
+    // {beatDeck} and {beatBoard}: on a story beat, the cards marked as added by it.
+    beatDeck: props.card.beat_deck ?? null,
+    beatBoard: props.card.beat_board ?? null,
     // {this} is the card's own name, as the head prints it.
     cardName: props.card.name ?? null,
     autoIcons: props.autoIcons,
@@ -213,11 +216,13 @@ const domainBadge = computed(() => props.card.set_icon || props.card.domain || p
                 <div v-if="card.is_placeholder" class="placeholder-flag">placeholder</div>
             </div>
 
-            <div v-if="traits.length || card.added_by_beat || card.set_icon" class="card-foot">
+            <div v-if="traits.length || card.set_icon" class="card-foot">
                 <span v-for="trait in traits" :key="trait" class="card-trait">{{ trait }}</span>
-                <span v-if="card.added_by_beat" class="ml-auto text-amber-800">Beat {{ card.added_by_beat.order }}</span>
-                <span v-if="card.set_icon" class="card-set-icon" :class="{ 'ml-auto': !card.added_by_beat }">{{ card.set_icon }}</span>
+                <span v-if="card.set_icon" class="card-set-icon ml-auto">{{ card.set_icon }}</span>
             </div>
+
+            <!-- Brought in by a beat, so kept out at setup. Mirrors .beat-band in the print partial. -->
+            <div v-if="card.added_by_beat" class="card-beat-band"><Icon name="beat" /> Set aside · Beat {{ card.added_by_beat.order }}</div>
         </div>
 
         <!-- Points at the top or bottom half of the card to its right. It sits
@@ -244,11 +249,12 @@ const domainBadge = computed(() => props.card.set_icon || props.card.domain || p
             <p v-if="card.flavour" class="card-flavour card-flavour-end">{{ card.flavour }}</p>
         </div>
 
-        <div v-if="traits.length || card.added_by_beat || card.set_icon" class="card-foot">
+        <div v-if="traits.length || card.set_icon" class="card-foot">
             <span v-for="trait in traits" :key="trait" class="card-trait">{{ trait }}</span>
-            <span v-if="card.added_by_beat" class="ml-auto text-amber-800">Beat {{ card.added_by_beat.order }}</span>
-            <span v-if="card.set_icon" class="card-set-icon" :class="{ 'ml-auto': !card.added_by_beat }">{{ card.set_icon }}</span>
+            <span v-if="card.set_icon" class="card-set-icon ml-auto">{{ card.set_icon }}</span>
         </div>
+
+        <div v-if="card.added_by_beat" class="card-beat-band"><Icon name="beat" /> Set aside · Beat {{ card.added_by_beat.order }}</div>
     </div>
 
     <!-- Player deck card -->
@@ -766,6 +772,23 @@ const domainBadge = computed(() => props.card.set_icon || props.card.domain || p
     padding: 0.2em 0.5em;
     font-size: 0.45em;
     font-weight: 600;
+}
+/* A card a beat brings in later, kept out at setup. Mirrors .beat-band in
+   resources/views/print/partials/card-css.blade.php. */
+.card-beat-band {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3em;
+    padding: 0.25em 0.5em;
+    background: #78350f;
+    color: #fdfcf9;
+    font-size: 0.5em;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    white-space: nowrap;
 }
 .card-trait {
     border-radius: 0.2em;

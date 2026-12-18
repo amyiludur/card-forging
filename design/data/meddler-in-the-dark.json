@@ -14,68 +14,92 @@
     {
       "name": "Astraphath, The unchained darkness",
       "qty": 1,
-      "health": "18{perPlayer}",
-      "text": "If the total corruption on all cards is great then 10{perPlayer} they lose the game.\n\nAt the start of the entity phase, each player either takes 1{damage} or places a corruption counter on there towns folk."
+      "health": "15{perPlayer}",
+      "text": "{immutable}\nTownsfolk cannot damage {this}.\nIf there are more than 3+3{perPlayer} corruption counters on the players and their Townsfolk, the players lose the game.\n\nAt the start of the entity phase, each player either takes {damage} equal to the Dread value or places a corruption counter on their Townsfolk."
     },
     {
       "name": "Valter Butcher",
       "qty": 1,
       "start": "dealt",
+      "dealGroup": "Townsfolk",
       "traits": [
         "Towns Folk"
       ],
-      "text": "{everlasting}\nExhaust: Add a corruption counter to {this}, discard a card and heal 3{health}"
+      "text": "{everlasting}\n{exhaust}: Place a corruption counter on {this}, then discard a card and heal by the corruption counters on {this}:\n- 1–2: 3{health}\n- 3–4: 6{health}\n- 5+: 9{health}"
     },
     {
       "name": "Isabella Obscura",
       "qty": 1,
       "start": "dealt",
+      "dealGroup": "Townsfolk",
       "traits": [
         "Towns Folk"
       ],
-      "text": "{everlasting}\nExhaust: Add on corruption counter to {this}, replace a card in the story with a new card. (discard the old one)"
+      "text": "{everlasting}\n{exhaust}: Place a corruption counter on {this}, then replace cards in the storyline with new ones (discard the old ones), by the corruption counters on {this}:\n- 1–2: 1 card\n- 3–4: 2 cards\n- 5+: 3 cards"
     },
     {
       "name": "Crystina Smith",
       "qty": 1,
       "start": "dealt",
+      "dealGroup": "Townsfolk",
       "traits": [
         "Towns folk"
       ],
-      "text": "{everlasting}\nExhaust: Add a corruption counter to {this}, search for a card in your deck and upgrade it."
+      "text": "{everlasting}\n{exhaust}: Place a corruption counter on {this}, then give a player Defend by the corruption counters on {this}:\n- 1–2: {defend:2}\n- 3–4: {defend:4}\n- 5+: {defend:6}"
     },
     {
       "name": "Rayner Howard",
       "qty": 1,
       "start": "dealt",
+      "dealGroup": "Townsfolk",
       "traits": [
         "Towns folk"
       ],
-      "text": "{everlasting}\nExhaust: Add a corruption counter to {this}, deal 2{damage}"
+      "text": "{everlasting}\n{exhaust}: Place a corruption counter on {this}, then deal damage by the corruption counters on {this}:\n- 1–2: 2{damage}\n- 3–4: 4{damage}\n- 5+: 6{damage}"
     },
     {
       "name": "Thrall",
-      "qty": 1,
+      "qty": 0,
+      "printQty": 6,
       "health": 3,
       "text": "At the start of the entity phase the first player takes 1{damage}"
     },
     {
       "name": "Gaius, Whispering Thrall",
-      "qty": 1,
+      "qty": 0,
+      "printQty": 1,
       "health": 6,
-      "text": "At the start of the entity phase put a corruption counter on the Towns folk with the lowest corruption"
+      "text": "At the start of the entity phase, place a corruption counter on the Townsfolk with the fewest corruption counters."
     }
   ],
   "boardAddedByBeats": [],
   "storyBeats": [
     {
       "order": 1,
-      "name": "The foul reveal themselves",
+      "name": "Whispers In the Dark",
       "flavour": null,
-      "onReach": "Put Astraphath, The unchained darkness into play",
-      "advance": null,
+      "onReach": null,
+      "advance": "Advance when 1+1{perPlayer} thrall has been defeated",
       "onAdvance": null,
       "dreadChange": 0
+    },
+    {
+      "order": 2,
+      "name": "Death Rattles In wind",
+      "flavour": null,
+      "onReach": "Summon {card:meddler-in-the-dark/gaius-whispering-thrall} (If {card:meddler-in-the-dark/gaius-whispering-thrall} was already in play increase dread by 1)\nGive {card:meddler-in-the-dark/gaius-whispering-thrall} an additional 3{perPlayer} health (This can go over his max health)\nShuffle in {beatDeck}",
+      "advance": "Advances when {card:meddler-in-the-dark/gaius-whispering-thrall} is defeated",
+      "onAdvance": null,
+      "dreadChange": 1
+    },
+    {
+      "order": 3,
+      "name": "The Chains Fall",
+      "flavour": "The darkness now revealing himself, the death rattles that echoed through the dark alleyway turn metallic as though chains are coming lose.",
+      "onReach": "{card:meddler-in-the-dark/astraphath-the-unchained-darkness} loses {immutable}, only players with at least 2 corruption on cards in there play area can damage.",
+      "advance": "Defeat {card:meddler-in-the-dark/astraphath-the-unchained-darkness}",
+      "onAdvance": "Win the game",
+      "dreadChange": 1
     }
   ],
   "town": [
@@ -88,6 +112,14 @@
   ],
   "win": null,
   "lose": null,
+  "cardTypes": [
+    {
+      "id": "townsfolk",
+      "name": "Townsfolk",
+      "description": null,
+      "colour": "#811d45"
+    }
+  ],
   "entityDeck": [
     {
       "name": "Whispers in the alley",
@@ -102,7 +134,7 @@
       "faces": [
         {
           "type": "attack",
-          "text": "Each player must either place a corruption counter on there Towns folk or take 3 {damage} *(This damage cannot be prevented)*"
+          "text": "Each player must either place a corruption counter on their Townsfolk or take 3{damage} *(this damage cannot be prevented)*."
         }
       ],
       "addedByBeat": null
@@ -111,7 +143,7 @@
       "name": "Dark Scars",
       "qty": 2,
       "layout": "single",
-      "omenCost": 1,
+      "omenCost": 2,
       "traits": [],
       "arrow": {
         "top": 1,
@@ -120,7 +152,7 @@
       "faces": [
         {
           "type": "attack",
-          "text": "Deal 3{damage} to the player with the least corruption counters on cards in there area."
+          "text": "Deal 3{damage} to the player with the fewest corruption counters on them and their Townsfolk."
         }
       ],
       "addedByBeat": null
@@ -138,7 +170,7 @@
       "faces": [
         {
           "type": "hazard",
-          "text": "The first player can choose:\n* Discard 2 cards and remove a corruption counter on a card they own\n* Discard a card."
+          "text": "The first player chooses one:\n* Discard 2 cards and remove a corruption counter from their Townsfolk\n* Discard a card."
         }
       ],
       "addedByBeat": null
@@ -154,7 +186,7 @@
         {
           "position": "top",
           "type": "curse",
-          "text": "Put a corruption counter on the towns folk with the lowest corruption"
+          "text": "Place a corruption counter on the Townsfolk with the fewest corruption counters."
         },
         {
           "position": "bottom",
@@ -180,7 +212,7 @@
         {
           "position": "bottom",
           "type": "curse",
-          "text": "For each corruption counter on cards in play, each player may choose to pay a gold or add one omen."
+          "text": "For every corruption counter on the players and their Townsfolk, each player must choose to pay a gold, add one omen, discard a card, take 1 {damage} or exhaust a card."
         }
       ],
       "addedByBeat": null
@@ -197,12 +229,12 @@
         {
           "position": "top",
           "type": "hazard",
-          "text": "Between the players must add X counters on Towns Folk"
+          "text": "The players must place X corruption counters on their Townsfolk, split between them as they choose."
         },
         {
           "position": "bottom",
           "type": "attack",
-          "text": "The player with the least corruption counters in there area takes 2{damage}"
+          "text": "The player with the fewest corruption counters on them and their Townsfolk takes 2{damage}."
         }
       ],
       "addedByBeat": null
@@ -220,7 +252,7 @@
       "faces": [
         {
           "type": "curse",
-          "text": "Increase the dread {dread} value by 1.\nIf this effect would happen again this round, instead remove a corruption counter and trigger Dread"
+          "text": "Increase the dread {dread} value by 1.\nIf this effect would happen again this round, instead remove a corruption counter from a Townsfolk and trigger Dread."
         }
       ],
       "addedByBeat": null
@@ -236,15 +268,15 @@
         {
           "position": "top",
           "type": "curse",
-          "text": "{clouded-mind}\nThe first player must choose a player to do one of the following:\n * Loose all but 1 gold\n * Exhaust all cards they own\n * Add 3 corruption"
+          "text": "{clouded-mind}\nThe first player must choose a player to do one of the following:\n * Lose all but 1 gold\n * Exhaust all cards they own\n * Place 3 corruption counters on their Townsfolk"
         },
         {
           "position": "bottom",
           "type": "attack",
-          "text": "{clouded-mind}\nThe first player must choose a player to do one of the following:\n * Take 6 damage\n * Discard 3 cards\n * Add 3 corruption"
+          "text": "{clouded-mind}\nThe first player must choose a player to do one of the following:\n * Take 6 damage\n * Discard 3 cards\n * Place 3 corruption counters on their Townsfolk"
         }
       ],
-      "addedByBeat": null
+      "addedByBeat": 2
     },
     {
       "name": "Thralls of Astraphath",
@@ -263,10 +295,57 @@
         }
       ],
       "addedByBeat": null
+    },
+    {
+      "name": "Corruption Of Heart",
+      "qty": 2,
+      "layout": "split",
+      "omenCost": 2,
+      "traits": [],
+      "arrow": "top",
+      "faces": [
+        {
+          "position": "top",
+          "type": "curse",
+          "text": "Place a corruption counter on the first player."
+        },
+        {
+          "position": "bottom",
+          "type": "curse",
+          "text": "Place a corruption counter on the last player."
+        }
+      ],
+      "addedByBeat": null
+    },
+    {
+      "name": "Chained Ones Cometh",
+      "qty": 3,
+      "layout": "split",
+      "omenCost": 2,
+      "traits": [],
+      "arrow": {
+        "top": 2,
+        "bottom": 1
+      },
+      "faces": [
+        {
+          "position": "top",
+          "type": "summon",
+          "text": "Summon 1+1{perPlayer} {card:meddler-in-the-dark/thrall}"
+        },
+        {
+          "position": "bottom",
+          "type": "hazard",
+          "text": "Each player must choose to either add 1 corruption counter on there Townsfolk or there character gains {dormant} until the end of the next player round"
+        }
+      ],
+      "addedByBeat": null
     }
   ],
   "moduleRules": {
     "required": 1,
-    "recommended": []
+    "recommended": [
+      "revolt-of-peasants"
+    ]
   }
 }

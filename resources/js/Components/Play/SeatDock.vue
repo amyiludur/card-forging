@@ -137,14 +137,26 @@ const upgradeItem = (instance) => {
 };
 const divider = { divider: true };
 
+// A Defend card defends whoever played it on a click; the menu can give the
+// Defence to anyone else at the table, so the first player can be covered.
+const defendItems = (instance, playItem) =>
+    props.party
+        .map((member, index) => ({ member, index }))
+        .filter(({ index }) => index !== props.active)
+        .map(({ member, index }) => ({ ...playItem, label: `Play, defend ${props.nameOf(member)}`, action: () => a.play(instance, index) }));
+
 const handMenu = (instance, index) => {
     const card = cardOf(instance);
     const affordable = a.canAfford(card.gold_cost);
+    const defend = a.defendOf(instance) ?? 0;
+    const hint = affordable ? `${costLine(card)}${defend > 0 ? `, defend ${defend}` : ''}` : `needs ${card.gold_cost} gold`;
+    const playItem = { label: 'Play', hint: affordable ? `${hint} · click` : hint, disabled: !affordable, action: () => a.play(instance) };
 
     return {
         title: card.name,
         items: [
-            { label: 'Play', hint: affordable ? `${costLine(card)} · click` : `needs ${card.gold_cost} gold`, disabled: !affordable, action: () => a.play(instance) },
+            playItem,
+            ...(defend > 0 ? defendItems(instance, { ...playItem, hint }) : []),
             view(seat.value.zones.hand, index),
             upgradeItem(instance),
             divider,
@@ -361,6 +373,7 @@ const deckLine = (member) =>
                     <span v-if="index === firstPlayer" class="rounded bg-amber-600 px-1 text-[9px] font-bold uppercase tracking-wide text-amber-50" title="First player">1st</span>
                     <span v-if="member.current === 0" class="rounded bg-red-700 px-1 text-[9px] font-bold uppercase text-red-50">out</span>
                     <span class="tabular-nums text-red-200" title="Health"><Icon name="health" /> {{ member.current }}</span>
+                    <span v-if="member.defence > 0" class="tabular-nums text-sky-200" title="Defence"><Icon name="defence" /> {{ member.defence }}</span>
                     <span class="tabular-nums text-amber-200" title="Gold"><Icon name="gold" /> {{ member.gold ?? 0 }}</span>
                     <span class="tabular-nums text-stone-300" title="Cards in hand">✋ {{ handOf(member) }}</span>
                 </button>
@@ -390,9 +403,16 @@ const deckLine = (member) =>
                 <div class="ml-auto flex flex-wrap items-center gap-3 text-xs">
                     <div class="dial">
                         <span class="table-label"><Icon name="health" /> Health</span>
-                        <button type="button" class="table-step" aria-label="Damage" @click="adjust('current', -1, 'health', fullHealth)">−</button>
+                        <!-- Damage comes off Defence first: defence stops all damage. -->
+                        <button type="button" class="table-step" aria-label="Damage" :disabled="dead && !seat.defence" @click="a.damage(1)">−</button>
                         <span class="w-12 text-center font-semibold tabular-nums" :class="dead ? 'text-red-300' : 'text-stone-50'">{{ seat.current }} / {{ fullHealth }}</span>
                         <button type="button" class="table-step" aria-label="Heal" @click="adjust('current', 1, 'health', fullHealth)">+</button>
+                    </div>
+                    <div class="dial" title="Takes damage before health. Back to 0 at the end of the round.">
+                        <span class="table-label"><Icon name="defence" /> Defence</span>
+                        <button type="button" class="table-step" :disabled="!seat.defence" aria-label="Less defence" @click="a.setDefence(-1)">−</button>
+                        <span :key="`defence-${seat.defence ?? 0}`" class="pulse w-6 text-center font-semibold tabular-nums" :class="seat.defence ? 'text-sky-200' : 'text-stone-500'">{{ seat.defence ?? 0 }}</span>
+                        <button type="button" class="table-step" aria-label="More defence" @click="a.setDefence(1)">+</button>
                     </div>
                     <div class="dial">
                         <span class="table-label"><Icon name="gold" /> Gold</span>

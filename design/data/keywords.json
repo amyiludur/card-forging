@@ -24,7 +24,7 @@
       "icon": "chevron-down",
       "showName": true,
       "plain": null,
-      "description": "If the arrow is in the second half trigger the following effect",
+      "description": "If the arrow this card names points down (at the bottom half), trigger the following effect.",
       "isPlaceholder": true
     },
     {
@@ -33,7 +33,7 @@
       "icon": "chevron-up",
       "showName": true,
       "plain": null,
-      "description": "If the arrow is in the first half trigger the following effect",
+      "description": "If the arrow this card names points up (at the top half), trigger the following effect.",
       "isPlaceholder": true
     },
     {
@@ -60,7 +60,7 @@
       "icon": null,
       "showName": true,
       "plain": null,
-      "description": "Count this entity card's omen cost towards the reveal, then lay it face down in the storyline. Its arrow and effect stay hidden until it resolves or is lit.",
+      "description": "This entities card omen cost counts as 1, then lay it face down in the storyline. Its arrow and effect stay hidden until it resolves or is lit.",
       "isPlaceholder": true
     },
     {
@@ -74,11 +74,11 @@
     },
     {
       "token": "retire",
-      "name": "retire",
+      "name": "Retire",
       "icon": "arrow-rotate-left",
       "showName": true,
       "plain": null,
-      "description": "As an action you may put this card from play and shuffle it into the shop. If you do draw a card.",
+      "description": "As an action, you may take this card out of play and shuffle it into the shop. If you do, draw a card.",
       "isPlaceholder": true
     },
     {
@@ -116,6 +116,35 @@
       "showName": true,
       "plain": null,
       "description": "This card cannot be removed or discarded in anyway.",
+      "isPlaceholder": true
+    },
+    {
+      "token": "immutable",
+      "name": "Immutable",
+      "icon": null,
+      "showName": true,
+      "plain": null,
+      "description": "Can not be dealt damage.",
+      "isPlaceholder": true
+    },
+    {
+      "token": "defend",
+      "name": "Defend",
+      "icon": "defence",
+      "showName": true,
+      "plain": null,
+      "description": "Give a player X defence. When they take damage, it comes off their defence first and then their health. Every player loses all their defence at the end of the round.",
+      "reminder": "Give a player X defence. Damage takes defence before health. Defence is lost at end of round.",
+      "isPlaceholder": true
+    },
+    {
+      "token": "exhaust",
+      "name": "Exhaust",
+      "icon": null,
+      "showName": true,
+      "plain": null,
+      "description": "Turn this card sideways to use the ability after it. An exhausted card cannot be used again until it readies in step 3 of the player phase (Ready and draw). A Hireling also spends one of its uses.",
+      "reminder": "Turn this sideways to use it. It readies in step 3. A Hireling spends a use.",
       "isPlaceholder": true
     }
   ]

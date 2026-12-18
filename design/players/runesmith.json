@@ -51,7 +51,7 @@
       "omenIcons": 0,
       "shopCost": null,
       "startZone": "deck",
-      "text": "{dormant} {carve}\nWhile carved, once per round, prevent 1 {damage} from an Attack.\n{break}: Prevent all {damage} from one Attack.",
+      "text": "{dormant} {carve}\nWhile carved, at the start of each round, {defend:1}.\n{break}: Prevent all {damage} from one Attack.",
       "keywords": [
         "Carve",
         "Break",

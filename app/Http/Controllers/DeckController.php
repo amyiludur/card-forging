@@ -144,7 +144,7 @@ class DeckController extends Controller
      */
     public function play(Request $request, Scenario $scenario): Response
     {
-        $scenario->load(['entityCards.faces.cardType', 'entityCards.addedByBeat', 'storyBeats', 'boardCards.addedByBeat', 'townActions']);
+        $scenario->load(['entityCards.faces.cardType', 'entityCards.addedByBeat', 'storyBeats.entityCards', 'storyBeats.boardCards', 'boardCards.addedByBeat', 'townActions']);
 
         // Same reason as assembly() and storyline(): {dreadRule} is resolved
         // off the card's own scenario, so it is handed over rather than queried.
@@ -188,6 +188,9 @@ class DeckController extends Controller
                 'starting_omen' => $scenario->startingOmen()->number,
                 'starting_omen_equation' => $scenario->startingOmen()->equation,
                 'dread_effect' => $scenario->dread_effect,
+                // How many modules a play asks for, so the setup screen can
+                // say when fewer are picked. It reports; it never stops a start.
+                'modules_required' => $scenario->modules_required,
                 // The designer's setup steps, so a new game can be laid out
                 // from the page rather than from the printed setup card.
                 'setup_html' => $scenario->hasSetup() ? $presenter->setupCard($scenario)['steps_html'] : [],

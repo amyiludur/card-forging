@@ -25,6 +25,7 @@ import { useHotkeys } from '../../Components/Play/useHotkeys';
 import { menu } from '../../Components/Play/tableOverlays';
 import { STEPS, boardHealth, dealSeat, drawCards, goldAfterGoldStep, normaliseSeat, shuffle } from '../../goldfish';
 import { dealByGroup } from '../../boardDeal';
+import { clearDefence } from '../../defend';
 
 // A table, not an editor page: the whole viewport, no sidebar, no page scroll.
 defineOptions({ layout: TableLayout });
@@ -222,6 +223,8 @@ const dealt = (slug, deckKey, count, withRewards = false) => {
         deckKey,
         gold: at(character?.gold_per_round, character?.gold_per_round_equation, count),
         pouch: 0,
+        // Filled by {defend:X} cards, emptied by damage, cleared at End of round.
+        defence: 0,
         counters: [],
         townUsed: [],
         // Board cards dealt to this player (a townsfolk), kept out of the
@@ -353,6 +356,8 @@ const loadSession = () => {
         return normaliseSeat({
             gold: 0,
             pouch: 0,
+            // A game saved before Defend existed has no Defence: it starts at 0.
+            defence: 0,
             counters: [],
             townUsed: [],
             ...member,
@@ -514,6 +519,7 @@ const revealNow = () => {
         {
             pool: session.omen,
             dreadX: session.dread,
+            shroudFirst: session.shroudFirst,
         },
     );
 
@@ -526,13 +532,13 @@ const revealNow = () => {
             step,
             xValue: entry.isX ? entry.cost : null,
             xMax: entry.isX ? entry.max : null,
-            // Shrouded: its cost has already counted towards the reveal above,
-            // and it comes out face down, so nobody sees its arrow first.
-            faceDown: session.shroudFirst && i === 0,
+            // Shrouded: it counted as 1 towards the reveal above, whatever it
+            // prints, and comes out face down, so nobody sees its arrow first.
+            faceDown: entry.shrouded === true,
         });
     });
 
-    if (session.shroudFirst && result.taken.length) note('The first card revealed is Shrouded: face down, arrow and effect hidden.');
+    if (session.shroudFirst && result.taken.length) note('The first card revealed is Shrouded: it counted as 1 omen, and lies face down with its arrow and effect hidden.');
 
     session.drawPile = session.drawPile.slice(result.taken.length);
     session.revealCount = step;
@@ -791,6 +797,8 @@ const runStep = () => {
             // Gold step topping up to the card's number is what keeps it from
             // building up (goldAfterGoldStep).
             for (const seat of session.party) seat.townUsed = [];
+            // Defence lasts the round it was gained in (the designer, 2026-11-26).
+            clearDefence(session.party);
 
             if (session.party.length) session.firstPlayer = (session.firstPlayer + 1) % session.party.length;
             session.round += 1;
@@ -945,6 +953,10 @@ const table = reactive({
     zoom: (list, index, kind) => zoom.open(list, index, kind),
     config: computed(() => props.config),
     cardsById: computed(() => props.playerCards),
+    // A seat by its place at the table, found when a move runs — undo swaps the
+    // session's objects out, so a seat is never held across one. Defend uses it.
+    seatAt: (index) => session.party[index] ?? null,
+    nameAt: (index) => (session.party[index] ? nameOf(session.party[index]) : ''),
 });
 
 /**
